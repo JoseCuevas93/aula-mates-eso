@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aula Mates ESO — Juegos de 1.º y 2.º ESO y Juego de Rol</title>
+  <meta name="description" content="Juegos educativos interactivos para 1.º y 2.º ESO: ¡Respuestas Arriba!, Modo Barrio y Juego de Rol Matemático.">
+  <meta name="theme-color" content="#0b1220">
+  <style>
+    :root {
+      --bg: #08101e;
+      --card: rgba(16, 26, 46, 0.88);
+      --card-hover: rgba(24, 37, 64, 0.96);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --eso1: #0ea5e9;
+      --eso1-soft: rgba(14, 165, 233, 0.16);
+      --eso2: #6366f1;
+      --eso2-soft: rgba(99, 102, 241, 0.18);
+      --rol: #f59e0b;
+      --rol-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.18), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(99, 102, 241, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 52px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 18px 24px;
+    }
+
+    /* HEADER */
+    .portal-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .pill-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .pill-top .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .portal-header h1 {
+      font-size: clamp(1.85rem, 4.2vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .portal-header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* NAV FILTER */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 22px auto 30px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      padding: 7px;
+      border-radius: 16px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .filter-btn .cnt {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .filter-btn.active-all { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .filter-btn.active-1eso { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35); }
+    .filter-btn.active-2eso { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35); }
+    .filter-btn.active-rol { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111827; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35); }
+
+    /* PANEL */
+    .course-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
+    }
+
+    .course-panel.hidden { display: none; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .badge-1eso { background: var(--eso1-soft); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.38); }
+    .badge-2eso { background: var(--eso2-soft); color: #a5b4fc; border: 1px solid rgba(165, 180, 252, 0.38); }
+    .badge-rol  { background: var(--rol-soft);  color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.42); }
+
+    .panel-head h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+    }
+
+    /* GRID */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .game-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .game-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .game-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .game-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .game-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-play {
+      flex: 1;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: #fff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-play:hover { filter: brightness(1.08); }
+    .btn-play.eso1 { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .btn-play.eso2 { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+    .btn-ext {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-weight: 800;
+    }
+    .btn-ext:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+    /* ROL FEATURE CARD */
+    .rol-banner {
+      border-radius: 20px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18), transparent 42%),
+        linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.95));
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .rol-banner h3 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #fef3c7;
+    }
+
+    .rol-banner p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .rol-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rol-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+    }
+
+    .btn-rol {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-rol:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .rol-banner { grid-template-columns: 1fr; }
+      .course-panel { padding: 18px 14px; }
+      .filter-bar { width: 100%; }
+      .filter-btn { flex: 1; justify-content: center; font-size: 0.86rem; padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="portal-header">
+      <div class="pill-top">
+        <span class="dot"></span>
+        <span>Portal Educativo · Sin anuncios · Carga instantánea</span>
+      </div>
+      <h1>🎓 Aula Mates ESO</h1>
+      <p>Juegos interactivos de clase para pizarra digital, tablet o móvil, divididos por curso, y acceso al espacio del <strong>Juego de Rol</strong>.</p>
+
+      <nav class="filter-bar" aria-label="Filtrar apartados">
+        <button class="filter-btn active-all" data-filter="all">📚 Todo</button>
+        <button class="filter-btn" data-filter="1eso">📘 1.º ESO <span class="cnt" id="cnt-1eso">0</span></button>
+        <button class="filter-btn" data-filter="2eso">📗 2.º ESO <span class="cnt" id="cnt-2eso">0</span></button>
+        <button class="filter-btn" data-filter="rol">⚔️ Juego de Rol</button>
+      </nav>
+    </header>
+
+    <!-- 1º ESO -->
+    <section id="panel-1eso" class="course-panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="badge badge-1eso">1.º ESO</span>
+          <h2>Primero de ESO</h2>
+        </div>
+      </div>
+      <div id="grid-1eso" class="games-grid"></div>
+    </section>
+
+    <!-- 2º ESO -->
+    <section id="panel-2eso" class="course-panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="badge badge-2eso">2.º ESO</span>
+          <h2>Segundo de ESO</h2>
+        </div>
+      </div>
+      <div id="grid-2eso" class="games-grid"></div>
+    </section>
+
+    <!-- JUEGO DE ROL -->
+    <section id="panel-rol" class="course-panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="badge badge-rol">AVENTURA RPG</span>
+          <h2>Juego de Rol Matemático</h2>
+        </div>
+      </div>
+      <div class="rol-banner">
+        <div>
+          <h3>⚔️ Zona del Juego de Rol (con cuentas y puntuaciones)</h3>
+          <p>Espacio preparado para crear personajes, iniciar sesión con usuario y contraseña cifrada, guardar niveles y competir en el ranking de clase (compatible con guardado local y nube <strong>Supabase</strong>).</p>
+          <div class="rol-chips">
+            <span class="rol-chip">👤 Registro e inicio de sesión</span>
+            <span class="rol-chip">🔐 Contraseña cifrada</span>
+            <span class="rol-chip">🏆 Ranking y puntuaciones</span>
+            <span class="rol-chip">☁️ Listo para Supabase</span>
+          </div>
+        </div>
+        <div>
+          <a href="./rol/" class="btn-rol">
+            <span>⚔️</span>
+            <span>Entrar al Juego de Rol</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Aula Mates ESO · 1.º ESO, 2.º ESO y Juego de Rol
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const FALLBACK_CATALOG = {
+        '1eso': [
+          {
+            title: '¡Respuestas Arriba! — Divisibilidad, Enteros, Potencias y Decimales',
+            description: '20 rondas en 5 bloques seleccionables: divisibilidad (m.c.d./m.c.m.), números enteros y sus operaciones, potencias básicas y decimales.',
+            icon: '🔢',
+            tag: 'Mates 1.º ESO',
+            url: './juegos/1eso/Juego_Enteros_Potencias_Divisibilidad_Decimales_1ESO.html'
+          },
+          {
+            title: 'Modo Barrio — Día 1',
+            description: 'Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.',
+            icon: '🏘️',
+            tag: 'Cálculo y Lógica',
+            url: './juegos/1eso/modo_barrio/'
+          }
+        ],
+        '2eso': [
+          {
+            title: '¡Respuestas Arriba! — Álgebra y Monomios',
+            description: 'Juego por equipos para pizarra digital o móvil sobre lenguaje algebraico, monomios, grados y operaciones.',
+            icon: '🧮',
+            tag: 'Álgebra',
+            url: './juegos/2eso/Juego_Algebra_Monomios_2ESO.html'
+          },
+          {
+            title: '¡Respuestas Arriba! — Proporcionalidad y Porcentajes',
+            description: 'Retos por equipos sobre proporcionalidad directa e inversa, reglas de tres, porcentajes y descuentos.',
+            icon: '📊',
+            tag: 'Proporcionalidad',
+            url: './juegos/2eso/Juego_Proporcionalidad_Porcentajes_2ESO.html'
+          }
+        ]
+      };
+
+      const panel1 = document.getElementById('panel-1eso');
+      const panel2 = document.getElementById('panel-2eso');
+      const panelRol = document.getElementById('panel-rol');
+      const grid1 = document.getElementById('grid-1eso');
+      const grid2 = document.getElementById('grid-2eso');
+      const cnt1 = document.getElementById('cnt-1eso');
+      const cnt2 = document.getElementById('cnt-2eso');
+
+      const btns = document.querySelectorAll('.filter-btn');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach((b) => b.classList.remove('active-all', 'active-1eso', 'active-2eso', 'active-rol'));
+          const f = btn.dataset.filter;
+          btn.classList.add('active-' + f);
+          panel1.classList.toggle('hidden', f !== 'all' && f !== '1eso');
+          panel2.classList.toggle('hidden', f !== 'all' && f !== '2eso');
+          panelRol.classList.toggle('hidden', f !== 'all' && f !== 'rol');
+        });
+      });
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderCourse(container, items, courseKey) {
+        if (!items || !items.length) {
+          container.innerHTML = '<p style="color:#94a3b8;">Todavía no hay juegos en este curso.</p>';
+          return;
+        }
+        const cls = courseKey === '1eso' ? 'eso1' : 'eso2';
+        container.innerHTML = items.map((g) => `
+          <article class="game-card">
+            <div>
+              <div class="game-top">
+                <div class="game-icon">${esc(g.icon || '🎮')}</div>
+                <span class="game-tag">${esc(g.tag || 'Juego HTML')}</span>
+              </div>
+              <h3>${esc(g.title)}</h3>
+              <p>${esc(g.description || '')}</p>
+            </div>
+            <div class="game-actions">
+              <a class="btn-play ${cls}" href="${encodeURI(g.url)}">▶ Jugar ahora</a>
+              <a class="btn-ext" href="${encodeURI(g.url)}" target="_blank" rel="noopener" title="Abrir en pestaña nueva">↗</a>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function apply(data) {
+        const g1 = data['1eso'] || [];
+        const g2 = data['2eso'] || [];
+        cnt1.textContent = g1.length;
+        cnt2.textContent = g2.length;
+        renderCourse(grid1, g1, '1eso');
+        renderCourse(grid2, g2, '2eso');
+      }
+
+      apply(FALLBACK_CATALOG);
+      fetch('./juegos/catalogo.json', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && (data['1eso'] || data['2eso'])) apply(data);
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

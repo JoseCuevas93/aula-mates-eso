@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juego de Rol Matemático — Aula Mates ESO</title>
+  <meta name="theme-color" content="#0b1021">
+  <style>
+    :root {
+      --bg: #090e1c;
+      --card: rgba(17, 24, 45, 0.9);
+      --border: rgba(148, 163, 184, 0.18);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --indigo: #6366f1;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22), transparent 38%),
+        radial-gradient(circle at 84% 18%, rgba(245, 158, 11, 0.16), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 22px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+    .storage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .storage-pill.cloud { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .storage-pill.local { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(9, 14, 28, 0.85);
+      color: #fff;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      transition: filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .msg.ok  { display: block; background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    /* HERO PROFILE */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: rgba(9, 14, 28, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box small { color: var(--muted); font-size: 0.76rem; display: block; }
+    .stat-box strong { font-size: 1.35rem; color: #fde68a; }
+
+    .xp-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #f59e0b);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .demo-box {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .demo-box h3 { font-size: 1rem; margin-bottom: 6px; color: #c7d2fe; }
+    .demo-box p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px; }
+    .demo-q {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .demo-answers {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-answers button {
+      flex: 1;
+      min-width: 78px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .demo-answers button:hover { border-color: var(--gold); background: rgba(245, 158, 11, 0.16); }
+
+    /* LEADERBOARD */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(9, 14, 28, 0.68);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .rank-item.me {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .rank-pts {
+      font-weight: 900;
+      color: #fde68a;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="../index.html" class="back-link">← Volver al Portal ESO</a>
+      <div id="storage-pill" class="storage-pill local">💾 Modo Local (listo para Supabase)</div>
+    </header>
+
+    <section class="hero">
+      <h1>⚔️ Juego de Rol Matemático</h1>
+      <p>Base lista con cuentas de jugador, contraseñas cifradas, guardado de nivel/XP y ranking de puntuaciones.</p>
+    </section>
+
+    <div class="layout">
+      <!-- PANEL PRINCIPAL: AUTH O PERSONAJE -->
+      <section class="card">
+        <!-- VISTA ACCESO / REGISTRO -->
+        <div id="view-auth">
+          <div class="tabs">
+            <button id="tab-login" class="tab-btn active" type="button">Iniciar sesión</button>
+            <button id="tab-register" class="tab-btn" type="button">Crear personaje</button>
+          </div>
+
+          <form id="auth-form">
+            <div class="field">
+              <label for="inp-user">Nombre de jugador / personaje</label>
+              <input id="inp-user" type="text" maxlength="24" placeholder="Ej: Alex_1ESO" required />
+            </div>
+            <div class="field">
+              <label for="inp-pass">Contraseña o PIN (mín. 4 caracteres)</label>
+              <input id="inp-pass" type="password" minlength="4" placeholder="••••" required />
+            </div>
+
+            <div id="register-extra" class="hidden">
+              <div class="field">
+                <label for="inp-curso">Curso</label>
+                <select id="inp-curso">
+                  <option value="1eso">1.º ESO</option>
+                  <option value="2eso">2.º ESO</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inp-clase">Clase de héroe</label>
+                <select id="inp-clase">
+                  <option value="guerrero">🛡️ Guerrero del Cálculo</option>
+                  <option value="mago">🧙 Mago del Álgebra</option>
+                  <option value="explorador">🧭 Explorador Lógico</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="btn-submit" type="submit" class="btn-primary">Entrar a la aventura</button>
+            <div id="auth-msg" class="msg"></div>
+          </form>
+        </div>
+
+        <!-- VISTA PERSONAJE CONECTADO -->
+        <div id="view-profile" class="hidden">
+          <div class="profile-head">
+            <div class="hero-identity">
+              <div id="prof-avatar" class="avatar">🛡️</div>
+              <div>
+                <h2 id="prof-name" style="margin-bottom:2px;">Jugador</h2>
+                <small id="prof-meta" style="color:var(--muted);">1.º ESO · Guerrero</small>
+              </div>
+            </div>
+            <button id="btn-logout" type="button" class="btn-secondary">Cerrar sesión</button>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box"><small>Nivel</small><strong id="stat-nivel">1</strong></div>
+            <div class="stat-box"><small>Experiencia</small><strong id="stat-xp">0 XP</strong></div>
+            <div class="stat-box"><small>Puntuación</small><strong id="stat-pts">0</strong></div>
+          </div>
+
+          <div class="xp-bar" title="Progreso hacia el siguiente nivel">
+            <div id="xp-fill" class="xp-fill"></div>
+          </div>
+
+          <div class="demo-box">
+            <h3>🧪 Prueba de combate rápido (verifica el guardado)</h3>
+            <p>Resuelve este reto rápido para sumar <strong>+25 XP</strong> y <strong>+100 puntos</strong>. Recarga la página y verás que tu progreso se mantiene guardado.</p>
+            <div id="demo-question" class="demo-q"></div>
+            <div id="demo-answers" class="demo-answers"></div>
+            <div id="demo-msg" class="msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RANKING -->
+      <aside class="card">
+        <h2>🏆 Ranking de Aventureros</h2>
+        <div id="rank-list" class="rank-list">
+          <p style="color:var(--muted); font-size:0.9rem;">Cargando puntuaciones...</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./supabase-config.js"></script>
+  <script src="./storage.js"></script>
+  <script>
+    (function () {
+      const CLASS_META = {
+        guerrero: { icon: '🛡️', label: 'Guerrero del Cálculo' },
+        mago: { icon: '🧙', label: 'Mago del Álgebra' },
+        explorador: { icon: '🧭', label: 'Explorador Lógico' }
+      };
+
+      const pill = document.getElementById('storage-pill');
+      if (RolStorage.isCloudEnabled()) {
+        pill.className = 'storage-pill cloud';
+        pill.textContent = '☁️ Conectado a Supabase (nube)';
+      }
+
+      let mode = 'login';
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const regExtra = document.getElementById('register-extra');
+      const btnSubmit = document.getElementById('btn-submit');
+      const authForm = document.getElementById('auth-form');
+      const authMsg = document.getElementById('auth-msg');
+      const viewAuth = document.getElementById('view-auth');
+      const viewProfile = document.getElementById('view-profile');
+      const demoMsg = document.getElementById('demo-msg');
+
+      function setMode(newMode) {
+        mode = newMode;
+        tabLogin.classList.toggle('active', mode === 'login');
+        tabReg.classList.toggle('active', mode === 'register');
+        regExtra.classList.toggle('hidden', mode !== 'register');
+        btnSubmit.textContent = mode === 'login' ? 'Entrar a la aventura' : 'Crear personaje y entrar';
+        authMsg.className = 'msg';
+      }
+
+      tabLogin.onclick = () => setMode('login');
+      tabReg.onclick = () => setMode('register');
+
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        authMsg.className = 'msg';
+        const username = document.getElementById('inp-user').value;
+        const password = document.getElementById('inp-pass').value;
+        const curso = document.getElementById('inp-curso').value;
+        const clase = document.getElementById('inp-clase').value;
+
+        btnSubmit.disabled = true;
+        try {
+          if (mode === 'register') {
+            await RolStorage.register({ username, password, curso, clase });
+          } else {
+            await RolStorage.login({ username, password });
+          }
+          document.getElementById('inp-pass').value = '';
+          renderApp();
+        } catch (err) {
+          authMsg.textContent = err.message || 'No se pudo completar el acceso.';
+          authMsg.className = 'msg err';
+        } finally {
+          btnSubmit.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-logout').onclick = () => {
+        RolStorage.logout();
+        renderApp();
+      };
+
+      function nextDemoChallenge() {
+        const a = Math.floor(Math.random() * 9) + 2;
+        const b = Math.floor(Math.random() * 9) + 2;
+        const neg = Math.random() < 0.5;
+        const correct = neg ? -a * b : a * b;
+        const qText = neg ? `Calcula: (−${a}) · ${b}` : `Calcula: ${a} · ${b}`;
+        const opts = new Set([correct]);
+        while (opts.size < 3) {
+          const delta = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
+          opts.add(correct + delta);
+        }
+        const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+        document.getElementById('demo-question').textContent = qText;
+        const box = document.getElementById('demo-answers');
+        box.innerHTML = '';
+        shuffled.forEach((val) => {
+          const bEl = document.createElement('button');
+          bEl.type = 'button';
+          bEl.textContent = String(val);
+          bEl.onclick = async () => {
+            if (val === correct) {
+              const cur = RolStorage.getSession();
+              const missions = ((cur.estado_json && cur.estado_json.misionesCompletadas) || 0) + 1;
+              await RolStorage.saveProgress({
+                xp: (cur.xp || 0) + 25,
+                puntos: (cur.puntos || 0) + 100,
+                estado_json: { ...(cur.estado_json || {}), misionesCompletadas: missions }
+              });
+              demoMsg.textContent = '⚔️ ¡Golpe crítico! +25 XP y +100 puntos guardados.';
+              demoMsg.className = 'msg ok';
+              await renderApp(false);
+              nextDemoChallenge();
+            } else {
+              demoMsg.textContent = '🛡️ ¡Fallaste el ataque! Inténtalo de nuevo.';
+              demoMsg.className = 'msg err';
+            }
+          };
+          box.appendChild(bEl);
+        });
+      }
+
+      async function renderLeaderboard(currentUser) {
+        const list = document.getElementById('rank-list');
+        try {
+          const players = await RolStorage.getLeaderboard(15);
+          if (!players.length) {
+            list.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Aún no hay jugadores registrados. ¡Crea el primer personaje!</p>';
+            return;
+          }
+          const medals = ['🥇', '🥈', '🥉'];
+          list.innerHTML = players.map((p, idx) => {
+            const cm = CLASS_META[p.clase] || CLASS_META.guerrero;
+            const isMe = currentUser && p.id === currentUser.id;
+            const pos = idx < 3 ? medals[idx] : `${idx + 1}.º`;
+            return `
+              <div class="rank-item ${isMe ? 'me' : ''}">
+                <div class="rank-left">
+                  <span>${pos}</span>
+                  <span>${cm.icon}</span>
+                  <span>${p.username} <small style="color:var(--muted); font-weight:600;">(Nv.${p.nivel})</small></span>
+                </div>
+                <span class="rank-pts">${p.puntos} pts</span>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          list.innerHTML = `<p style="color:#fca5a5; font-size:0.88rem;">Error cargando ranking: ${err.message}</p>`;
+        }
+      }
+
+      async function renderApp(resetChallenge = true) {
+        const user = RolStorage.getSession();
+        if (user) {
+          viewAuth.classList.add('hidden');
+          viewProfile.classList.remove('hidden');
+          const cm = CLASS_META[user.clase] || CLASS_META.guerrero;
+          document.getElementById('prof-avatar').textContent = cm.icon;
+          document.getElementById('prof-name').textContent = user.username;
+          document.getElementById('prof-meta').textContent = `${user.curso === '2eso' ? '2.º ESO' : '1.º ESO'} · ${cm.label}`;
+          document.getElementById('stat-nivel').textContent = user.nivel;
+          document.getElementById('stat-xp').textContent = `${user.xp} XP`;
+          document.getElementById('stat-pts').textContent = user.puntos;
+          document.getElementById('xp-fill').style.width = `${(user.xp % 100)}%`;
+          if (resetChallenge) {
+            demoMsg.className = 'msg';
+            nextDemoChallenge();
+          }
+        } else {
+          viewProfile.classList.add('hidden');
+          viewAuth.classList.remove('hidden');
+        }
+        await renderLeaderboard(user);
+      }
+
+      renderApp();
+    })();
+  </script>
+</body>
+</html>

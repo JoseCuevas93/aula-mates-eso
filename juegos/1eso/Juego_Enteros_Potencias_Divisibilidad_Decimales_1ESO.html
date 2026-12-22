@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Respuestas Arriba! — Divisibilidad, Enteros, Potencias y Decimales (1.º ESO)</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- MATH FORMATTING ---------- */
+    .math {
+      display: inline-block;
+      font-family: "Cambria Math", "Segoe UI", Georgia, serif;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px 10px;
+      margin: 2px 4px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.3px;
+    }
+    .solution-answer .math {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: #86efac;
+      color: var(--green);
+    }
+    .math sup, sup {
+      font-size: 0.68em;
+      vertical-align: super;
+      line-height: 0;
+    }
+
+    /* ---------- TOP BAR ---------- */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span {
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, .btn-link-ghost {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active, .btn-link-ghost:active { transform: scale(0.97); }
+
+    .btn-ghost, .btn-link-ghost {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost:hover, .btn-link-ghost:hover { background: rgba(255,255,255,0.25); }
+    .btn-ghost.active { background: #38bdf8; color: #0f172a; }
+
+    /* ---------- SETUP SCREEN ---------- */
+    #setup-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .setup-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 36px;
+      max-width: 820px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .setup-card h2 {
+      font-size: 1.95rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .setup-card p.lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .rules-box {
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .rules-box ul { margin-left: 20px; margin-top: 6px; }
+
+    .setup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .setup-row > label { font-size: 1.12rem; font-weight: 700; color: var(--navy); }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      font-size: 1.5rem;
+      background: var(--accent-soft);
+      color: var(--navy);
+      border: 2px solid var(--border);
+    }
+    .stepper button:hover { background: #bae6fd; }
+    .stepper span {
+      font-size: 1.6rem;
+      font-weight: 800;
+      min-width: 44px;
+      text-align: center;
+      color: var(--navy);
+    }
+
+    .checks-wrap {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+    }
+    .checks-wrap label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .checks-wrap input { width: 19px; height: 19px; accent-color: var(--accent); }
+
+    .blocks-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .block-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .block-option:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .block-option input { width: 19px; height: 19px; accent-color: var(--accent); flex-shrink: 0; }
+    .block-option small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .setup-error {
+      display: none;
+      color: var(--red);
+      background: var(--red-soft);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      margin-top: 12px;
+      font-size: 0.96rem;
+    }
+
+    .btn-start {
+      margin-top: 20px;
+      width: 100%;
+      padding: 18px;
+      font-size: 1.38rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+    }
+    .btn-start:hover { background: var(--accent-hover); }
+
+    /* ---------- GAME SCREEN ---------- */
+    #game-screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 18px 24px 20px;
+      gap: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .round-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .round-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .pill-round { background: var(--navy); color: #fff; }
+    .pill-topic { background: var(--accent-soft); color: var(--accent-hover); border: 2px solid var(--accent-border); }
+    .pill-pts { background: var(--amber-soft); color: var(--amber); border: 2px solid #fde68a; }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 14px;
+    }
+    #timer-display {
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 88px;
+      text-align: center;
+      color: var(--navy);
+    }
+    #timer-display.urgent { color: var(--red); animation: pulse 0.8s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .btn-timer {
+      padding: 8px 14px;
+      font-size: 0.98rem;
+      background: var(--accent-soft);
+      color: var(--navy);
+      border: 1px solid var(--accent-border);
+    }
+    .btn-timer:hover { background: #bae6fd; }
+    .btn-timer.running { background: var(--amber-soft); color: var(--amber); border-color: #fcd34d; }
+
+    /* Question Card */
+    .question-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 34px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-es {
+      font-size: clamp(1.55rem, 2.55vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .q-tr {
+      font-size: clamp(1.08rem, 1.65vw, 1.44rem);
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.42;
+      padding-left: 14px;
+      border-left: 4px solid #cbd5e1;
+    }
+    .q-tr .math {
+      font-style: normal;
+      font-size: 0.95em;
+      padding: 1px 8px;
+    }
+
+    .hint-box {
+      display: none;
+      background: var(--amber-soft);
+      border-left: 5px solid #d97706;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    .solution-box {
+      display: none;
+      background: var(--green-soft);
+      border: 2px solid #86efac;
+      border-left: 6px solid var(--green);
+      padding: 16px 22px;
+      border-radius: 12px;
+    }
+    .solution-answer {
+      font-size: clamp(1.5rem, 2.35vw, 2.05rem);
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .solution-steps {
+      font-size: 1.18rem;
+      color: #14532d;
+      font-weight: 600;
+      line-height: 1.48;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn-control {
+      padding: 12px 20px;
+      font-size: 1.08rem;
+      border-radius: 12px;
+    }
+    .btn-hint { background: var(--amber-soft); color: var(--amber); border: 2px solid #fcd34d; }
+    .btn-hint:hover { background: #fde68a; }
+    .btn-sol { background: var(--green); color: #fff; }
+    .btn-sol:hover { background: #166534; }
+    .btn-nav { background: var(--card); color: var(--navy); border: 2px solid var(--border); }
+    .btn-nav:hover { background: #e2e8f0; }
+    .btn-nav-primary { background: var(--navy); color: #fff; }
+    .btn-nav-primary:hover { background: #0a1f33; }
+
+    /* Scoreboard */
+    .scoreboard-wrap {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    .scoreboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .scoreboard-head h3 {
+      font-size: 1.08rem;
+      color: var(--navy);
+    }
+    .scoreboard-head span {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 10px;
+    }
+
+    .team-card {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-top: 5px solid var(--group-color, var(--accent));
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .team-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .team-card.awarded {
+      background: var(--green-soft);
+      border-color: var(--green);
+      border-top-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2);
+    }
+    .team-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+    }
+    .team-score {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--accent-hover);
+      font-variant-numeric: tabular-nums;
+    }
+    .team-card.awarded .team-score { color: var(--green); }
+    .team-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--green);
+      height: 18px;
+    }
+
+    /* ---------- PODIUM MODAL ---------- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 30px 34px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-card h2 {
+      font-size: 2.1rem;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .podium-row.rank-1 { background: #fef9c3; border-color: #eab308; font-size: 1.45rem; }
+    .podium-row.rank-2 { background: #f1f5f9; border-color: #94a3b8; font-size: 1.32rem; }
+    .podium-row.rank-3 { background: #ffedd5; border-color: #f97316; font-size: 1.25rem; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🎯 ¡Respuestas Arriba!</h1>
+    <span>1.º ESO · Divisibilidad, Enteros, Potencias y Decimales</span>
+  </div>
+  <div class="header-actions">
+    <a href="../../index.html" class="btn-link-ghost" title="Volver al Portal de Juegos">🏠 Portal</a>
+    <button id="toggle-en" class="btn-ghost active" onclick="toggleLang('en')">EN</button>
+    <button id="toggle-ru" class="btn-ghost active" onclick="toggleLang('ru')">RU</button>
+    <button id="toggle-sound" class="btn-ghost active" onclick="toggleSound()">🔔 Sonido</button>
+    <button class="btn-ghost" onclick="openPodium()">🏆 Podio</button>
+    <button class="btn-ghost" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+  </div>
+</header>
+
+<!-- SETUP SCREEN -->
+<section id="setup-screen">
+  <div class="setup-card">
+    <h2>Juego de repaso por grupos (1.º ESO)</h2>
+    <p class="lead">Proyecta las rondas en la pizarra digital. Los <strong>grupos</strong> resuelven en papel sin móvil y levantan su hoja cuando termine el tiempo.</p>
+
+    <div class="rules-box">
+      <strong>Cómo se juega:</strong>
+      <ul>
+        <li>Formad <strong>grupos</strong> en clase y elegid un portavoz que levante el papel.</li>
+        <li>Selecciona los <strong>bloques de contenido</strong> que quieras repasar hoy.</li>
+        <li>Pulsa <strong>Iniciar</strong> para activar el cronómetro. Al terminar: <strong>«¡3, 2, 1, papel arriba!»</strong>.</li>
+        <li>Pulsa <strong>Ver solución</strong> y haz <strong>clic en los grupos que hayan acertado</strong> para sumar los puntos.</li>
+      </ul>
+    </div>
+
+    <div class="setup-row">
+      <label>Número de grupos en clase:</label>
+      <div class="stepper">
+        <button onclick="changeTeamCount(-1)">−</button>
+        <span id="setup-team-count">6</span>
+        <button onclick="changeTeamCount(1)">+</button>
+      </div>
+    </div>
+
+    <div class="setup-row">
+      <label>Bloques de preguntas:</label>
+      <div class="blocks-grid">
+        <label class="block-option">
+          <input type="checkbox" id="blk-div" checked onchange="updateStartLabel()" />
+          <span>Divisibilidad<small>Criterios, factores primos, m.c.d. y m.c.m. (4 rondas)</small></span>
+        </label>
+        <label class="block-option">
+          <input type="checkbox" id="blk-int-concept" checked onchange="updateStartLabel()" />
+          <span>Números enteros<small>Orden, valor absoluto, opuesto y problemas (4 rondas)</small></span>
+        </label>
+        <label class="block-option">
+          <input type="checkbox" id="blk-int-ops" checked onchange="updateStartLabel()" />
+          <span>Operaciones con enteros<small>Sumas, restas, signos y combinadas (4 rondas)</small></span>
+        </label>
+        <label class="block-option">
+          <input type="checkbox" id="blk-pow" checked onchange="updateStartLabel()" />
+          <span>Potencias básicas<small>Signos, propiedades y combinadas (4 rondas)</small></span>
+        </label>
+        <label class="block-option">
+          <input type="checkbox" id="blk-dec" checked onchange="updateStartLabel()" />
+          <span>Decimales y operaciones<small>Orden, redondeo, cálculo y compras (4 rondas)</small></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="setup-row">
+      <label>Traducciones en pantalla (cursiva):</label>
+      <div class="checks-wrap">
+        <label><input type="checkbox" id="chk-en" checked /> Inglés (EN)</label>
+        <label><input type="checkbox" id="chk-ru" checked /> Ruso (RU)</label>
+      </div>
+    </div>
+
+    <div id="setup-error" class="setup-error">Selecciona al menos un bloque de preguntas para empezar.</div>
+
+    <button id="btn-start" class="btn-start" onclick="startGame()">▶ Empezar juego (20 rondas)</button>
+  </div>
+</section>
+
+<!-- GAME SCREEN -->
+<main id="game-screen">
+  <div class="round-strip">
+    <div class="round-pills">
+      <span id="pill-round" class="pill pill-round">Ronda 1 / 20</span>
+      <span id="pill-topic" class="pill pill-topic">Divisibilidad</span>
+      <span id="pill-pts" class="pill pill-pts">+100 ptos</span>
+    </div>
+
+    <div class="timer-box">
+      <span id="timer-display">01:30</span>
+      <button id="btn-timer-toggle" class="btn-timer" onclick="toggleTimer()">▶ Iniciar</button>
+      <button class="btn-timer" onclick="addTime(30)">+30s</button>
+      <button class="btn-timer" onclick="resetTimer()">↺</button>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div id="q-es" class="q-es"></div>
+    <div id="q-en" class="q-tr"></div>
+    <div id="q-ru" class="q-tr"></div>
+
+    <div id="hint-box" class="hint-box"></div>
+    <div id="solution-box" class="solution-box">
+      <div id="sol-answer" class="solution-answer"></div>
+      <div id="sol-steps" class="solution-steps"></div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="controls-group">
+      <button class="btn-control btn-hint" onclick="toggleHint()">💡 Pista</button>
+      <button class="btn-control btn-sol" onclick="toggleSolution()">✅ Ver solución</button>
+    </div>
+    <div class="controls-group">
+      <button id="btn-prev" class="btn-control btn-nav" onclick="goQuestion(-1)">⬅ Anterior</button>
+      <button id="btn-next" class="btn-control btn-nav-primary" onclick="goQuestion(1)">Siguiente ➡</button>
+    </div>
+  </div>
+
+  <div class="scoreboard-wrap">
+    <div class="scoreboard-head">
+      <h3>📊 Marcador por grupos</h3>
+      <span>Haz clic en cada grupo que acierte esta ronda para sumar (o quitar) los puntos. Doble clic en el nombre para editarlo.</span>
+    </div>
+    <div id="teams-grid" class="teams-grid"></div>
+  </div>
+</main>
+
+<!-- PODIUM MODAL -->
+<div id="podium-modal" class="modal-overlay" onclick="if(event.target===this) closePodium()">
+  <div class="modal-card">
+    <h2>🏆 Clasificación Final por Grupos</h2>
+    <div id="podium-list" class="podium-list"></div>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-control btn-nav-primary" onclick="closePodium()">Volver al juego</button>
+      <button class="btn-control btn-nav" onclick="resetAll()">Nueva partida</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ALL_QUESTIONS = [
+    /* ---------- BLOQUE 1: DIVISIBILIDAD ---------- */
+    {
+      block: "div",
+      topic: "Divisibilidad · Criterios",
+      points: 100,
+      seconds: 90,
+      es: "¿Cuál de estos números es divisible <strong>a la vez por 2, por 3 y por 5</strong>? <span class='math'>135</span> <span class='math'>210</span> <span class='math'>320</span> <span class='math'>405</span>",
+      en: "Which of these numbers is divisible <strong>by 2, 3 and 5 at the same time</strong>? <span class='math'>135</span> <span class='math'>210</span> <span class='math'>320</span> <span class='math'>405</span>",
+      ru: "Какое из этих чисел делится <strong>одновременно на 2, на 3 и на 5</strong>? <span class='math'>135</span> <span class='math'>210</span> <span class='math'>320</span> <span class='math'>405</span>",
+      hint: "Para ser divisible por 2 y por 5 debe acabar en 0. Para ser divisible por 3, la suma de sus cifras debe ser múltiplo de 3.",
+      answer: "<span class='math'>210</span>",
+      steps: "Acaba en 0 (divisible por 2 y por 5) y la suma de sus cifras es 2 + 1 + 0 = 3 (múltiplo de 3)."
+    },
+    {
+      block: "div",
+      topic: "Divisibilidad · Factores primos",
+      points: 100,
+      seconds: 90,
+      es: "Descompón el número <span class='math'>60</span> en producto de <strong>factores primos</strong> (expresándolo con potencias).",
+      en: "Write <span class='math'>60</span> as a product of <strong>prime factors</strong> (using powers).",
+      ru: "Разложи число <span class='math'>60</span> на <strong>простые множители</strong> (запиши с помощью степеней).",
+      hint: "Divide 60 sucesivamente entre números primos pequeños: 2, 3, 5...",
+      answer: "<span class='math'>2<sup>2</sup> · 3 · 5</span>",
+      steps: "60 : 2 = 30 &nbsp;⇒&nbsp; 30 : 2 = 15 &nbsp;⇒&nbsp; 15 : 3 = 5 &nbsp;⇒&nbsp; 5 : 5 = 1 &nbsp;⇒&nbsp; 60 = 2<sup>2</sup> · 3 · 5."
+    },
+    {
+      block: "div",
+      topic: "Divisibilidad · m.c.d.",
+      points: 150,
+      seconds: 120,
+      es: "Calcula el <strong>máximo común divisor</strong>: <span class='math'>m.c.d.(24, 36)</span>",
+      en: "Calculate the <strong>greatest common divisor</strong>: <span class='math'>gcd(24, 36)</span>",
+      ru: "Вычисли <strong>наибольший общий делитель</strong>: <span class='math'>НОД(24, 36)</span>",
+      hint: "Factoriza 24 y 36 y multiplica solo los factores primos COMUNES elevados al MENOR exponente.",
+      answer: "<span class='math'>12</span>",
+      steps: "24 = 2<sup>3</sup> · 3 &nbsp;;&nbsp; 36 = 2<sup>2</sup> · 3<sup>2</sup> &nbsp;⇒&nbsp; m.c.d.(24, 36) = 2<sup>2</sup> · 3 = 4 · 3 = 12."
+    },
+    {
+      block: "div",
+      topic: "Divisibilidad · Problema de m.c.m.",
+      points: 150,
+      seconds: 120,
+      es: "Un autobús pasa cada <strong>12 minutos</strong> y otro cada <strong>18 minutos</strong>. Si coinciden en la parada a las <strong>10:00</strong>, ¿a qué hora volverán a coincidir?",
+      en: "One bus arrives every <strong>12 minutes</strong> and another every <strong>18 minutes</strong>. If they meet at the stop at <strong>10:00</strong>, at what time will they meet again?",
+      ru: "Один автобус приходит каждые <strong>12 минут</strong>, а другой — каждые <strong>18 минут</strong>. Если они встретились в <strong>10:00</strong>, в какое время они встретятся снова?",
+      hint: "Calcula el mínimo común múltiplo m.c.m.(12, 18) y suma esos minutos a las 10:00.",
+      answer: "<span class='math'>10:36</span> &nbsp;(vuelven a coincidir a los 36 minutos)",
+      steps: "12 = 2<sup>2</sup> · 3 &nbsp;;&nbsp; 18 = 2 · 3<sup>2</sup> &nbsp;⇒&nbsp; m.c.m.(12, 18) = 2<sup>2</sup> · 3<sup>2</sup> = 36 min &nbsp;⇒&nbsp; 10:00 + 36 min = 10:36."
+    },
+
+    /* ---------- BLOQUE 2: NÚMEROS ENTEROS ---------- */
+    {
+      block: "int-concept",
+      topic: "Números enteros · Ordenar",
+      points: 100,
+      seconds: 90,
+      es: "Ordena estos números enteros de <strong>menor a mayor</strong>: <span class='math'>−7</span> <span class='math'>4</span> <span class='math'>−1</span> <span class='math'>0</span> <span class='math'>−12</span> <span class='math'>3</span>",
+      en: "Order these integers from <strong>least to greatest</strong>: <span class='math'>−7</span> <span class='math'>4</span> <span class='math'>−1</span> <span class='math'>0</span> <span class='math'>−12</span> <span class='math'>3</span>",
+      ru: "Расположи целые числа от <strong>меньшего к большему</strong>: <span class='math'>−7</span> <span class='math'>4</span> <span class='math'>−1</span> <span class='math'>0</span> <span class='math'>−12</span> <span class='math'>3</span>",
+      hint: "En los números negativos, cuanto más lejos está del 0 hacia la izquierda, más pequeño es.",
+      answer: "<span class='math'>−12 &lt; −7 &lt; −1 &lt; 0 &lt; 3 &lt; 4</span>",
+      steps: "De izquierda a derecha en la recta numérica: −12, −7, −1, 0, 3, 4."
+    },
+    {
+      block: "int-concept",
+      topic: "Números enteros · Valor absoluto y opuesto",
+      points: 100,
+      seconds: 90,
+      es: "Calcula el valor de: <span class='math'>|−9| + op(−5) − |+4|</span>",
+      en: "Calculate the value of: <span class='math'>|−9| + op(−5) − |+4|</span>",
+      ru: "Вычисли значение выражения: <span class='math'>|−9| + op(−5) − |+4|</span>",
+      hint: "El valor absoluto |a| siempre es positivo (o 0). El opuesto op(−5) cambia el signo a +5.",
+      answer: "<span class='math'>10</span>",
+      steps: "|−9| = 9 &nbsp;;&nbsp; op(−5) = +5 &nbsp;;&nbsp; |+4| = 4 &nbsp;⇒&nbsp; 9 + 5 − 4 = 10."
+    },
+    {
+      block: "int-concept",
+      topic: "Números enteros · Temperaturas",
+      points: 100,
+      seconds: 90,
+      es: "Al amanecer hacía <strong>−4 °C</strong>. Al mediodía la temperatura subió <strong>11 °C</strong> y por la noche bajó <strong>9 °C</strong>. ¿Qué temperatura marca ahora?",
+      en: "At dawn it was <strong>−4 °C</strong>. At noon the temperature rose by <strong>11 °C</strong>, and at night it dropped by <strong>9 °C</strong>. What is the temperature now?",
+      ru: "На рассвете было <strong>−4 °C</strong>. В полдень температура поднялась на <strong>11 °C</strong>, а ночью опустилась на <strong>9 °C</strong>. Какая температура сейчас?",
+      hint: "Subir es sumar (+11) y bajar es restar (−9): calcula −4 + 11 − 9.",
+      answer: "<span class='math'>−2 °C</span>",
+      steps: "−4 + 11 = +7 °C &nbsp;⇒&nbsp; 7 − 9 = −2 °C."
+    },
+    {
+      block: "int-concept",
+      topic: "Números enteros · Ascensor",
+      points: 150,
+      seconds: 90,
+      es: "Un ascensor sale del sótano <strong>−3</strong> y sube sin parar hasta la planta <strong>+5</strong>. ¿Cuántas plantas ha subido en total?",
+      en: "A lift starts at basement level <strong>−3</strong> and goes straight up to floor <strong>+5</strong>. How many floors has it gone up in total?",
+      ru: "Лифт отправляется с подземного этажа <strong>−3</strong> и поднимается до этажа <strong>+5</strong>. Сколько всего этажей он проехал вверх?",
+      hint: "De −3 a 0 hay 3 plantas, y de 0 a +5 hay 5 plantas más (también: 5 − (−3)).",
+      answer: "<span class='math'>8 plantas</span>",
+      steps: "Distancia entre −3 y +5: 5 − (−3) = 5 + 3 = 8 plantas."
+    },
+
+    /* ---------- BLOQUE 3: OPERACIONES CON ENTEROS ---------- */
+    {
+      block: "int-ops",
+      topic: "Operaciones con enteros · Sumas y restas",
+      points: 100,
+      seconds: 90,
+      es: "Calcula quitando primero los paréntesis: <span class='math'>(−8) + (+13) − (−5) + (−6)</span>",
+      en: "Calculate by removing brackets first: <span class='math'>(−8) + (+13) − (−5) + (−6)</span>",
+      ru: "Вычисли, сначала раскрыв скобки: <span class='math'>(−8) + (+13) − (−5) + (−6)</span>",
+      hint: "Recuerda: −(−5) = +5 y +(−6) = −6. Después agrupa positivos por un lado y negativos por otro.",
+      answer: "<span class='math'>4</span> &nbsp;(o <span class='math'>+4</span>)",
+      steps: "−8 + 13 + 5 − 6 = (13 + 5) − (8 + 6) = 18 − 14 = 4."
+    },
+    {
+      block: "int-ops",
+      topic: "Operaciones con enteros · Multi y división",
+      points: 100,
+      seconds: 90,
+      es: "Calcula respetando la regla de signos: <span class='math'>(−6) · (−4) : (−3)</span>",
+      en: "Calculate following the sign rules: <span class='math'>(−6) · (−4) : (−3)</span>",
+      ru: "Вычисли по правилам знаков: <span class='math'>(−6) · (−4) : (−3)</span>",
+      hint: "Opera de izquierda a derecha: primero (−6) · (−4), y el resultado divídelo entre (−3).",
+      answer: "<span class='math'>−8</span>",
+      steps: "(−6) · (−4) = +24 &nbsp;⇒&nbsp; (+24) : (−3) = −8."
+    },
+    {
+      block: "int-ops",
+      topic: "Operaciones con enteros · Jerarquía",
+      points: 150,
+      seconds: 120,
+      es: "Calcula siguiendo la jerarquía de operaciones: <span class='math'>15 − 4 · (6 − 9)</span>",
+      en: "Calculate using the order of operations: <span class='math'>15 − 4 · (6 − 9)</span>",
+      ru: "Вычисли, соблюдая порядок действий: <span class='math'>15 − 4 · (6 − 9)</span>",
+      hint: "1.º Paréntesis (6 − 9 = −3). 2.º Multiplicación (−4 · −3 = +12). ¡No hagas 15 − 4 primero!",
+      answer: "<span class='math'>27</span>",
+      steps: "15 − 4 · (−3) = 15 − (−12) = 15 + 12 = 27."
+    },
+    {
+      block: "int-ops",
+      topic: "Operaciones con enteros · Combinada",
+      points: 150,
+      seconds: 120,
+      es: "Calcula la operación combinada: <span class='math'>(−24) : 6 + (−3) · (2 − 7)</span>",
+      en: "Calculate the combined operation: <span class='math'>(−24) : 6 + (−3) · (2 − 7)</span>",
+      ru: "Вычисли выражение: <span class='math'>(−24) : 6 + (−3) · (2 − 7)</span>",
+      hint: "Resuelve (2 − 7), luego haz la división y la multiplicación por separado, y al final suma ambos resultados.",
+      answer: "<span class='math'>11</span>",
+      steps: "(−24) : 6 = −4 &nbsp;;&nbsp; (−3) · (−5) = +15 &nbsp;⇒&nbsp; −4 + 15 = 11."
+    },
+
+    /* ---------- BLOQUE 4: POTENCIAS BÁSICAS ---------- */
+    {
+      block: "pow",
+      topic: "Potencias básicas · Base negativa",
+      points: 100,
+      seconds: 90,
+      es: "Calcula el resultado de: <span class='math'>(−3)<sup>2</sup> + (−2)<sup>3</sup></span>",
+      en: "Calculate the result of: <span class='math'>(−3)<sup>2</sup> + (−2)<sup>3</sup></span>",
+      ru: "Вычисли значение: <span class='math'>(−3)<sup>2</sup> + (−2)<sup>3</sup></span>",
+      hint: "Base negativa con exponente par da positivo (+). Con exponente impar da negativo (−).",
+      answer: "<span class='math'>1</span>",
+      steps: "(−3)<sup>2</sup> = +9 &nbsp;;&nbsp; (−2)<sup>3</sup> = −8 &nbsp;⇒&nbsp; 9 + (−8) = 1."
+    },
+    {
+      block: "pow",
+      topic: "Potencias básicas · Misma base",
+      points: 150,
+      seconds: 90,
+      es: "Reduce a una <strong>única potencia</strong> y calcula su valor: <span class='math'>(2<sup>5</sup> · 2<sup>2</sup>) : 2<sup>4</sup></span>",
+      en: "Write as a <strong>single power</strong> and find its value: <span class='math'>(2<sup>5</sup> · 2<sup>2</sup>) : 2<sup>4</sup></span>",
+      ru: "Запиши в виде <strong>одной степени</strong> и вычисли: <span class='math'>(2<sup>5</sup> · 2<sup>2</sup>) : 2<sup>4</sup></span>",
+      hint: "Al multiplicar potencias de igual base se SUMAN exponentes; al dividir se RESTAN.",
+      answer: "<span class='math'>2<sup>3</sup> = 8</span>",
+      steps: "2<sup>5+2</sup> : 2<sup>4</sup> = 2<sup>7</sup> : 2<sup>4</sup> = 2<sup>7−4</sup> = 2<sup>3</sup> = 8."
+    },
+    {
+      block: "pow",
+      topic: "Potencias básicas · Propiedades y exponente 0",
+      points: 150,
+      seconds: 90,
+      es: "Calcula aplicando las propiedades de las potencias: <span class='math'>(3<sup>2</sup>)<sup>2</sup> : 3<sup>3</sup> + 7<sup>0</sup></span>",
+      en: "Calculate using power rules: <span class='math'>(3<sup>2</sup>)<sup>2</sup> : 3<sup>3</sup> + 7<sup>0</sup></span>",
+      ru: "Вычисли, используя свойства степеней: <span class='math'>(3<sup>2</sup>)<sup>2</sup> : 3<sup>3</sup> + 7<sup>0</sup></span>",
+      hint: "Potencia de potencia: se multiplican los exponentes (2 · 2 = 4). Y cualquier número (≠ 0) elevado a 0 vale 1.",
+      answer: "<span class='math'>4</span>",
+      steps: "(3<sup>2</sup>)<sup>2</sup> = 3<sup>4</sup> &nbsp;⇒&nbsp; 3<sup>4</sup> : 3<sup>3</sup> = 3<sup>1</sup> = 3 &nbsp;;&nbsp; 7<sup>0</sup> = 1 &nbsp;⇒&nbsp; 3 + 1 = 4."
+    },
+    {
+      block: "pow",
+      topic: "Potencias básicas · Combinada con enteros",
+      points: 200,
+      seconds: 120,
+      es: "Calcula siguiendo la jerarquía: <span class='math'>5<sup>2</sup> − 3 · (2<sup>3</sup> − 10)</span>",
+      en: "Calculate following the order of operations: <span class='math'>5<sup>2</sup> − 3 · (2<sup>3</sup> − 10)</span>",
+      ru: "Вычисли, соблюдая порядок действий: <span class='math'>5<sup>2</sup> − 3 · (2<sup>3</sup> − 10)</span>",
+      hint: "Calcula primero las potencias (5<sup>2</sup> = 25 y 2<sup>3</sup> = 8), luego el paréntesis, luego la multiplicación y por último la resta.",
+      answer: "<span class='math'>31</span>",
+      steps: "25 − 3 · (8 − 10) = 25 − 3 · (−2) = 25 − (−6) = 25 + 6 = 31."
+    },
+
+    /* ---------- BLOQUE 5: DECIMALES Y OPERACIONES ---------- */
+    {
+      block: "dec",
+      topic: "Números decimales · Orden y redondeo",
+      points: 100,
+      seconds: 90,
+      es: "<strong>A)</strong> Ordena de menor a mayor: <span class='math'>3,45</span> <span class='math'>3,409</span> <span class='math'>3,5</span> <span class='math'>3,451</span><br><strong>B)</strong> Redondea <span class='math'>3,451</span> a las <strong>décimas</strong>.",
+      en: "<strong>A)</strong> Order from least to greatest: <span class='math'>3.45</span> <span class='math'>3.409</span> <span class='math'>3.5</span> <span class='math'>3.451</span><br><strong>B)</strong> Round <span class='math'>3.451</span> to the nearest <strong>tenth</strong>.",
+      ru: "<strong>A)</strong> Расположи от меньшего к большему: <span class='math'>3,45</span> <span class='math'>3,409</span> <span class='math'>3,5</span> <span class='math'>3,451</span><br><strong>B)</strong> Округли <span class='math'>3,451</span> до <strong>десятых</strong>.",
+      hint: "Añade ceros para comparar con 3 cifras decimales (3,450 y 3,500). Para redondear a décimas, mira las centésimas (5).",
+      answer: "<strong>A)</strong> <span class='math'>3,409 &lt; 3,45 &lt; 3,451 &lt; 3,5</span> &nbsp;&nbsp; <strong>B)</strong> <span class='math'>3,5</span>",
+      steps: "A) 3,409 &lt; 3,450 &lt; 3,451 &lt; 3,500. &nbsp;&nbsp; B) En 3,4<u>5</u>1 la cifra de centésimas es 5 (≥ 5), así que sube a 3,5."
+    },
+    {
+      block: "dec",
+      topic: "Operaciones con decimales · Suma y resta",
+      points: 100,
+      seconds: 90,
+      es: "Calcula alineando bien las comas: <span class='math'>14,6 − 5,85 + 2,35</span>",
+      en: "Calculate carefully lining up the decimal points: <span class='math'>14.6 − 5.85 + 2.35</span>",
+      ru: "Вычисли, выровняв запятые: <span class='math'>14,6 − 5,85 + 2,35</span>",
+      hint: "Escribe 14,6 como 14,60 para restar 5,85 cómodamente, y después suma 2,35.",
+      answer: "<span class='math'>11,1</span> &nbsp;(o <span class='math'>11,10</span>)",
+      steps: "14,60 − 5,85 = 8,75 &nbsp;⇒&nbsp; 8,75 + 2,35 = 11,10 = 11,1."
+    },
+    {
+      block: "dec",
+      topic: "Operaciones con decimales · Multi y división",
+      points: 150,
+      seconds: 120,
+      es: "Calcula respetando la jerarquía: <span class='math'>2,4 · 1,5 + 7,2 : 0,9</span>",
+      en: "Calculate following the order of operations: <span class='math'>2.4 × 1.5 + 7.2 ÷ 0.9</span>",
+      ru: "Вычисли, соблюдая порядок действий: <span class='math'>2,4 · 1,5 + 7,2 : 0,9</span>",
+      hint: "Truco para la división: multiplica ambos números por 10 (7,2 : 0,9 = 72 : 9).",
+      answer: "<span class='math'>11,6</span>",
+      steps: "2,4 · 1,5 = 3,6 &nbsp;;&nbsp; 7,2 : 0,9 = 72 : 9 = 8 &nbsp;⇒&nbsp; 3,6 + 8 = 11,6."
+    },
+    {
+      block: "dec",
+      topic: "Ronda Final · Problema de compra con decimales",
+      points: 200,
+      seconds: 150,
+      es: "Compro <strong>3 cuadernos</strong> a <strong>2,45 €</strong> cada uno y <strong>2 bolígrafos</strong> a <strong>1,30 €</strong> cada uno. Si pago con un billete de <strong>20 €</strong>, ¿cuánto dinero me devuelven?",
+      en: "I buy <strong>3 notebooks</strong> at <strong>€2.45</strong> each and <strong>2 pens</strong> at <strong>€1.30</strong> each. If I pay with a <strong>€20</strong> note, how much change do I get back?",
+      ru: "Я покупаю <strong>3 тетради</strong> по <strong>2,45 €</strong> каждая и <strong>2 ручки</strong> по <strong>1,30 €</strong> каждая. Если я плачу купюрой <strong>20 €</strong>, сколько сдачи я получу?",
+      hint: "Calcula primero el gasto de los cuadernos, luego el de los bolígrafos, súmalo y réstalo a 20,00 €.",
+      answer: "<span class='math'>10,05 €</span>",
+      steps: "Cuadernos: 3 · 2,45 = 7,35 € &nbsp;;&nbsp; Bolígrafos: 2 · 1,30 = 2,60 € &nbsp;;&nbsp; Total: 7,35 + 2,60 = 9,95 € &nbsp;⇒&nbsp; Cambio: 20,00 − 9,95 = 10,05 €."
+    }
+  ];
+
+  const GROUP_COLORS = [
+    "#0284c7", "#4f46e5", "#059669", "#d97706",
+    "#dc2626", "#7c3aed", "#db2777", "#0d9488",
+    "#2563eb", "#ea580c", "#65a30d", "#9333ea",
+    "#0891b2", "#e11d48", "#ca8a04", "#475569"
+  ];
+
+  let activeQuestions = [...ALL_QUESTIONS];
+  let teamCount = 6;
+  let teams = [];
+  let awardedPerRound = [];
+  let currentIdx = 0;
+  let showEn = true;
+  let showRu = true;
+  let soundOn = true;
+
+  let remainingSec = 90;
+  let timerHandle = null;
+
+  function getSelectedQuestions() {
+    const selectedBlocks = new Set();
+    if (document.getElementById("blk-div").checked) selectedBlocks.add("div");
+    if (document.getElementById("blk-int-concept").checked) selectedBlocks.add("int-concept");
+    if (document.getElementById("blk-int-ops").checked) selectedBlocks.add("int-ops");
+    if (document.getElementById("blk-pow").checked) selectedBlocks.add("pow");
+    if (document.getElementById("blk-dec").checked) selectedBlocks.add("dec");
+    return ALL_QUESTIONS.filter(q => selectedBlocks.has(q.block));
+  }
+
+  function updateStartLabel() {
+    const count = getSelectedQuestions().length;
+    const btn = document.getElementById("btn-start");
+    btn.textContent = count > 0
+      ? `▶ Empezar juego (${count} rondas)`
+      : "▶ Empezar juego (0 rondas)";
+    if (count > 0) {
+      document.getElementById("setup-error").style.display = "none";
+    }
+  }
+
+  function changeTeamCount(delta) {
+    teamCount = Math.max(2, Math.min(16, teamCount + delta));
+    document.getElementById("setup-team-count").textContent = teamCount;
+  }
+
+  function startGame() {
+    activeQuestions = getSelectedQuestions();
+    if (activeQuestions.length === 0) {
+      document.getElementById("setup-error").style.display = "block";
+      return;
+    }
+
+    showEn = document.getElementById("chk-en").checked;
+    showRu = document.getElementById("chk-ru").checked;
+    syncLangButtons();
+
+    teams = Array.from({ length: teamCount }, (_, i) => ({
+      name: `Grupo ${i + 1}`,
+      score: 0,
+      color: GROUP_COLORS[i % GROUP_COLORS.length]
+    }));
+    awardedPerRound = activeQuestions.map(() => new Set());
+    currentIdx = 0;
+
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("game-screen").style.display = "flex";
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    stopTimer();
+    const q = activeQuestions[currentIdx];
+    remainingSec = q.seconds;
+    updateTimerDisplay();
+
+    document.getElementById("pill-round").textContent = `Ronda ${currentIdx + 1} / ${activeQuestions.length}`;
+    document.getElementById("pill-topic").textContent = q.topic;
+    document.getElementById("pill-pts").textContent = `+${q.points} ptos`;
+
+    document.getElementById("q-es").innerHTML = `${currentIdx + 1}. ${q.es}`;
+    document.getElementById("q-en").innerHTML = q.en;
+    document.getElementById("q-ru").innerHTML = q.ru;
+    applyLangVisibility();
+
+    const hintEl = document.getElementById("hint-box");
+    hintEl.style.display = "none";
+    hintEl.innerHTML = "💡 Pista: " + q.hint;
+
+    const solEl = document.getElementById("solution-box");
+    solEl.style.display = "none";
+    document.getElementById("sol-answer").innerHTML = "✅ Solución: " + q.answer;
+    document.getElementById("sol-steps").innerHTML = q.steps;
+
+    document.getElementById("btn-prev").disabled = currentIdx === 0;
+    document.getElementById("btn-prev").style.opacity = currentIdx === 0 ? "0.45" : "1";
+
+    const nextBtn = document.getElementById("btn-next");
+    if (currentIdx === activeQuestions.length - 1) {
+      nextBtn.textContent = "🏆 Ver podio final";
+    } else {
+      nextBtn.textContent = "Siguiente ➡";
+    }
+
+    renderTeams();
+  }
+
+  function renderTeams() {
+    const grid = document.getElementById("teams-grid");
+    grid.innerHTML = "";
+    const awardedSet = awardedPerRound[currentIdx];
+    const pts = activeQuestions[currentIdx].points;
+
+    teams.forEach((team, idx) => {
+      const isAwarded = awardedSet.has(idx);
+      const card = document.createElement("div");
+      card.className = "team-card" + (isAwarded ? " awarded" : "");
+      card.style.setProperty("--group-color", team.color);
+      card.onclick = () => toggleTeamPoint(idx);
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "team-name";
+      nameEl.textContent = team.name;
+      nameEl.ondblclick = (e) => {
+        e.stopPropagation();
+        const nuevo = prompt("Nombre del grupo:", team.name);
+        if (nuevo && nuevo.trim()) {
+          team.name = nuevo.trim();
+          renderTeams();
+        }
+      };
+
+      const scoreEl = document.createElement("div");
+      scoreEl.className = "team-score";
+      scoreEl.textContent = team.score;
+
+      const badgeEl = document.createElement("div");
+      badgeEl.className = "team-badge";
+      badgeEl.textContent = isAwarded ? `✓ +${pts}` : "";
+
+      card.appendChild(nameEl);
+      card.appendChild(scoreEl);
+      card.appendChild(badgeEl);
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleTeamPoint(teamIdx) {
+    const set = awardedPerRound[currentIdx];
+    const pts = activeQuestions[currentIdx].points;
+    if (set.has(teamIdx)) {
+      set.delete(teamIdx);
+      teams[teamIdx].score -= pts;
+    } else {
+      set.add(teamIdx);
+      teams[teamIdx].score += pts;
+    }
+    renderTeams();
+  }
+
+  function goQuestion(delta) {
+    if (delta === 1 && currentIdx === activeQuestions.length - 1) {
+      openPodium();
+      return;
+    }
+    const next = currentIdx + delta;
+    if (next >= 0 && next < activeQuestions.length) {
+      currentIdx = next;
+      renderQuestion();
+    }
+  }
+
+  function toggleHint() {
+    const el = document.getElementById("hint-box");
+    el.style.display = el.style.display === "block" ? "none" : "block";
+  }
+
+  function toggleSolution() {
+    const el = document.getElementById("solution-box");
+    el.style.display = el.style.display === "block" ? "none" : "block";
+    if (el.style.display === "block") stopTimer();
+  }
+
+  /* ---------- TIMER ---------- */
+  function updateTimerDisplay() {
+    const m = Math.floor(remainingSec / 60);
+    const s = remainingSec % 60;
+    const el = document.getElementById("timer-display");
+    el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    el.classList.toggle("urgent", remainingSec <= 15 && remainingSec > 0);
+  }
+
+  function toggleTimer() {
+    if (timerHandle) {
+      stopTimer();
+    } else {
+      if (remainingSec <= 0) remainingSec = activeQuestions[currentIdx].seconds;
+      const btn = document.getElementById("btn-timer-toggle");
+      btn.textContent = "⏸ Pausar";
+      btn.classList.add("running");
+      timerHandle = setInterval(() => {
+        remainingSec--;
+        updateTimerDisplay();
+        if (remainingSec <= 0) {
+          stopTimer();
+          playChime();
+        }
+      }, 1000);
+    }
+  }
+
+  function stopTimer() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    const btn = document.getElementById("btn-timer-toggle");
+    if (btn) {
+      btn.textContent = "▶ Iniciar";
+      btn.classList.remove("running");
+    }
+  }
+
+  function addTime(sec) {
+    remainingSec += sec;
+    updateTimerDisplay();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    remainingSec = activeQuestions[currentIdx].seconds;
+    updateTimerDisplay();
+  }
+
+  function playChime() {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  /* ---------- LANGUAGES, SOUND, FULLSCREEN, PODIUM ---------- */
+  function syncLangButtons() {
+    document.getElementById("toggle-en").classList.toggle("active", showEn);
+    document.getElementById("toggle-ru").classList.toggle("active", showRu);
+  }
+
+  function applyLangVisibility() {
+    document.getElementById("q-en").classList.toggle("hidden", !showEn);
+    document.getElementById("q-ru").classList.toggle("hidden", !showRu);
+  }
+
+  function toggleLang(lang) {
+    if (lang === "en") showEn = !showEn;
+    if (lang === "ru") showRu = !showRu;
+    syncLangButtons();
+    applyLangVisibility();
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    const btn = document.getElementById("toggle-sound");
+    btn.classList.toggle("active", soundOn);
+    btn.textContent = soundOn ? "🔔 Sonido" : "🔕 Silencio";
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  function openPodium() {
+    if (!teams.length) return;
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    const list = document.getElementById("podium-list");
+    list.innerHTML = "";
+    const medals = ["🥇", "🥈", "🥉"];
+    sorted.forEach((t, i) => {
+      const row = document.createElement("div");
+      row.className = "podium-row" + (i < 3 ? ` rank-${i + 1}` : "");
+      const prefix = i < 3 ? medals[i] : `${i + 1}.º`;
+      const left = document.createElement("span");
+      left.textContent = `${prefix}  ${t.name}`;
+      const right = document.createElement("span");
+      right.textContent = `${t.score} ptos`;
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+    document.getElementById("podium-modal").classList.add("open");
+  }
+
+  function closePodium() {
+    document.getElementById("podium-modal").classList.remove("open");
+  }
+
+  function resetAll() {
+    closePodium();
+    stopTimer();
+    document.getElementById("game-screen").style.display = "none";
+    document.getElementById("setup-screen").style.display = "flex";
+  }
+</script>
+</body>
+</html>

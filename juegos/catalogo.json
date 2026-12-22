@@ -1,0 +1,34 @@
+{
+  "1eso": [
+    {
+      "title": "¡Respuestas Arriba! — Divisibilidad, Enteros, Potencias y Decimales",
+      "description": "20 rondas en 5 bloques seleccionables: divisibilidad (m.c.d./m.c.m.), números enteros y sus operaciones, potencias básicas y decimales.",
+      "icon": "🔢",
+      "tag": "Mates 1.º ESO",
+      "url": "./juegos/1eso/Juego_Enteros_Potencias_Divisibilidad_Decimales_1ESO.html"
+    },
+    {
+      "title": "Modo Barrio — Día 1",
+      "description": "Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.",
+      "icon": "🏘️",
+      "tag": "Cálculo y Lógica",
+      "url": "./juegos/1eso/modo_barrio/"
+    }
+  ],
+  "2eso": [
+    {
+      "title": "¡Respuestas Arriba! — Álgebra y Monomios",
+      "description": "Juego por equipos para pizarra digital o móvil sobre lenguaje algebraico, monomios, grados y operaciones.",
+      "icon": "🧮",
+      "tag": "Álgebra",
+      "url": "./juegos/2eso/Juego_Algebra_Monomios_2ESO.html"
+    },
+    {
+      "title": "¡Respuestas Arriba! — Proporcionalidad y Porcentajes",
+      "description": "Retos por equipos sobre proporcionalidad directa e inversa, reglas de tres, porcentajes y descuentos.",
+      "icon": "📊",
+      "tag": "Proporcionalidad",
+      "url": "./juegos/2eso/Juego_Proporcionalidad_Porcentajes_2ESO.html"
+    }
+  ]
+}

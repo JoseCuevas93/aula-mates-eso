@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MODO BARRIO — Día 1 | Pruebas y Recuperación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-time="morning">
+  <!-- COMPACT TOP HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="brand-badge">MODO BARRIO</div>
+      <div class="clock-pill">
+        <span class="time-dot"></span>
+        <strong id="hud-clock">08:15</strong>
+        <span class="phase-tag" id="hud-phase">Mañana</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="stepper" id="hud-stepper" title="Recorrido del día"></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-pill hits" title="Pruebas acertadas hoy">
+        <span>✅</span>
+        <span id="stat-hits">0/10</span>
+      </div>
+      <div class="stat-pill recovery" id="pill-recovery" title="Ejercicios de recuperación pendientes para esta noche en casa">
+        <span>📝</span>
+        <span id="stat-recovery">0 recup.</span>
+      </div>
+      <button class="icon-btn" id="btn-sound" title="Sonido" aria-label="Sonido">🔊</button>
+      <button class="icon-btn" id="btn-restart" title="Reiniciar Día 1" aria-label="Reiniciar">↺</button>
+    </div>
+  </header>
+
+  <!-- MAIN 2D MAP VIEWPORT -->
+  <main class="map-viewport">
+    <div class="map-container">
+      <svg id="neighborhood-map" viewBox="0 0 1100 650" role="img" aria-label="Mapa 2D interactivo del barrio">
+        <defs>
+          <filter id="bldg-shadow" x="-15%" y="-15%" width="135%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.22" />
+          </filter>
+          <filter id="glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="grass-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#86efac" />
+            <stop offset="100%" stop-color="#4ade80" />
+          </linearGradient>
+          <linearGradient id="river-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0ea5e9" />
+          </linearGradient>
+        </defs>
+
+        <!-- Base terrain -->
+        <rect x="0" y="0" width="1100" height="650" rx="28" class="map-ground" />
+
+        <!-- City blocks -->
+        <rect x="40" y="42" width="275" height="220" rx="22" class="block-zone" />
+        <rect x="385" y="42" width="320" height="182" rx="22" class="block-zone" />
+        <rect x="765" y="42" width="295" height="236" rx="22" class="block-zone" />
+        <rect x="40" y="325" width="275" height="282" rx="22" class="block-zone" />
+        <rect x="765" y="340" width="295" height="268" rx="22" class="block-zone" />
+
+        <!-- Central Plaza / Park -->
+        <rect x="385" y="280" width="320" height="198" rx="34" fill="url(#grass-grad)" class="park-ground" />
+        <circle cx="545" cy="380" r="50" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="5" />
+        <circle cx="545" cy="380" r="23" fill="url(#river-grad)" opacity="0.88" />
+        <circle cx="545" cy="380" r="8" fill="#bae6fd" />
+
+        <!-- Trees -->
+        <g opacity="0.9">
+          <circle cx="425" cy="320" r="18" fill="#16a34a" />
+          <circle cx="445" cy="333" r="13" fill="#22c55e" />
+          <circle cx="662" cy="318" r="18" fill="#16a34a" />
+          <circle cx="642" cy="332" r="13" fill="#22c55e" />
+          <circle cx="430" cy="445" r="16" fill="#15803d" />
+          <circle cx="665" cy="444" r="16" fill="#15803d" />
+          <circle cx="90" cy="92" r="15" fill="#22c55e" />
+          <circle cx="1010" cy="92" r="16" fill="#16a34a" />
+        </g>
+
+        <!-- Streets -->
+        <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M 350 20 L 350 630" stroke="#475569" stroke-width="44" />
+          <path d="M 735 20 L 735 630" stroke="#475569" stroke-width="44" />
+          <path d="M 20 296 L 350 296" stroke="#475569" stroke-width="40" />
+          <path d="M 350 252 L 735 252" stroke="#475569" stroke-width="40" />
+          <path d="M 735 312 L 1080 312" stroke="#475569" stroke-width="40" />
+          <path d="M 350 515 L 735 515" stroke="#475569" stroke-width="40" />
+
+          <path d="M 350 20 L 350 630" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="12 12" opacity="0.6" />
+          <path d="M 735 20 L 735 630" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="12 12" opacity="0.6" />
+          <path d="M 20 296 L 350 296" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 10" opacity="0.6" />
+          <path d="M 350 252 L 735 252" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 10" opacity="0.6" />
+          <path d="M 735 312 L 1080 312" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 10" opacity="0.6" />
+          <path d="M 350 515 L 735 515" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 10" opacity="0.6" />
+
+          <!-- Plaza paths -->
+          <path d="M 350 380 L 492 380 M 598 380 L 735 380" stroke="#f8fafc" stroke-width="11" opacity="0.88" />
+          <path d="M 545 252 L 545 328 M 545 432 L 545 515" stroke="#f8fafc" stroke-width="11" opacity="0.88" />
+        </g>
+
+        <!-- Dynamic guide line showing path to next building -->
+        <path id="guide-path" class="guide-path" d="" />
+
+        <!-- 1. TU CASA -->
+        <g class="location-node" id="loc-home" data-loc="home" transform="translate(178, 465)" filter="url(#bldg-shadow)">
+          <rect x="-78" y="-54" width="156" height="102" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3" />
+          <polygon points="-86,-42 0,-90 86,-42" fill="#ea580c" stroke="#9a3412" stroke-width="3" />
+          <rect x="-54" y="-30" width="34" height="30" rx="6" class="bldg-window" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+          <rect x="20" y="-30" width="34" height="30" rx="6" class="bldg-window" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+          <rect x="-15" y="4" width="30" height="44" rx="5" fill="#9a3412" />
+          <g transform="translate(0, 68)">
+            <rect x="-56" y="-14" width="112" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🏠 Tu Casa</text>
+          </g>
+          <g class="loc-badge" id="badge-home" transform="translate(66, -70)"></g>
+        </g>
+
+        <!-- 2. PARADA BUS -->
+        <g class="location-node" id="loc-bus" data-loc="bus" transform="translate(178, 155)" filter="url(#bldg-shadow)">
+          <rect x="-76" y="-42" width="152" height="84" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" />
+          <rect x="-64" y="-30" width="128" height="24" rx="8" fill="#0284c7" />
+          <text y="-14" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="Space Grotesk, sans-serif">BUS LÍNEA 4</text>
+          <text y="22" text-anchor="middle" font-size="28">🚌</text>
+          <g transform="translate(0, 60)">
+            <rect x="-66" y="-14" width="132" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🚌 Parada Bus</text>
+          </g>
+          <g class="loc-badge" id="badge-bus" transform="translate(66, -44)"></g>
+        </g>
+
+        <!-- 3. EL KIOSCO -->
+        <g class="location-node" id="loc-kiosco" data-loc="kiosco" transform="translate(545, 138)" filter="url(#bldg-shadow)">
+          <rect x="-78" y="-40" width="156" height="84" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="3" />
+          <path d="M -84,-36 L 84,-36 L 76,-12 L -76,-12 Z" fill="#e11d48" />
+          <rect x="-64" y="-36" width="22" height="24" fill="#fff" opacity="0.85" />
+          <rect x="-20" y="-36" width="22" height="24" fill="#fff" opacity="0.85" />
+          <rect x="24" y="-36" width="22" height="24" fill="#fff" opacity="0.85" />
+          <rect x="-52" y="0" width="104" height="30" rx="6" fill="#fda4af" />
+          <text y="21" text-anchor="middle" font-size="19">🥐 🧃 🪙</text>
+          <g transform="translate(0, 62)">
+            <rect x="-62" y="-14" width="124" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🏪 El Kiosco</text>
+          </g>
+          <g class="loc-badge" id="badge-kiosco" transform="translate(68, -42)"></g>
+        </g>
+
+        <!-- 4. EL INSTI -->
+        <g class="location-node" id="loc-insti" data-loc="insti" transform="translate(912, 160)" filter="url(#bldg-shadow)">
+          <rect x="-98" y="-60" width="196" height="118" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="3" />
+          <rect x="-98" y="-60" width="196" height="30" rx="14" fill="#4f46e5" />
+          <text y="-40" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="Space Grotesk, sans-serif">IES BARRIO NORTE</text>
+          <circle cx="0" cy="-10" r="14" fill="#fff" stroke="#4f46e5" stroke-width="2.5" />
+          <path d="M 0,-10 L 0,-18 M 0,-10 L 6,-8" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round" />
+          <rect x="-78" y="-18" width="36" height="24" rx="5" class="bldg-window" fill="#c7d2fe" stroke="#6366f1" stroke-width="2" />
+          <rect x="42" y="-18" width="36" height="24" rx="5" class="bldg-window" fill="#c7d2fe" stroke="#6366f1" stroke-width="2" />
+          <rect x="-78" y="16" width="36" height="24" rx="5" class="bldg-window" fill="#c7d2fe" stroke="#6366f1" stroke-width="2" />
+          <rect x="42" y="16" width="36" height="24" rx="5" class="bldg-window" fill="#c7d2fe" stroke="#6366f1" stroke-width="2" />
+          <rect x="-20" y="16" width="40" height="42" rx="6" fill="#312e81" />
+          <g transform="translate(0, 76)">
+            <rect x="-56" y="-14" width="112" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🏫 El Insti</text>
+          </g>
+          <g class="loc-badge" id="badge-insti" transform="translate(86, -62)"></g>
+        </g>
+
+        <!-- 5. LA PLAZA -->
+        <g class="location-node" id="loc-plaza" data-loc="plaza" transform="translate(545, 380)">
+          <circle r="56" fill="transparent" />
+          <g transform="translate(0, 72)">
+            <rect x="-64" y="-14" width="128" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🌳 La Plaza</text>
+          </g>
+          <g class="loc-badge" id="badge-plaza" transform="translate(50, -40)"></g>
+        </g>
+
+        <!-- 6. EL SÚPER -->
+        <g class="location-node" id="loc-super" data-loc="super" transform="translate(912, 474)" filter="url(#bldg-shadow)">
+          <rect x="-94" y="-54" width="188" height="106" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3" />
+          <rect x="-94" y="-54" width="188" height="30" rx="14" fill="#059669" />
+          <text y="-34" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="Space Grotesk, sans-serif">SÚPER AHORRO+</text>
+          <rect x="-76" y="-12" width="60" height="24" rx="6" fill="#fef08a" stroke="#eab308" stroke-width="2" />
+          <text x="-46" y="4" text-anchor="middle" fill="#854d0e" font-size="11" font-weight="800">-30% / 2ª</text>
+          <rect x="16" y="-12" width="60" height="24" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="2" />
+          <text x="46" y="4" text-anchor="middle" fill="#14532d" font-size="11" font-weight="800">OFERTAS</text>
+          <rect x="-26" y="18" width="52" height="34" rx="4" fill="#a7f3d0" stroke="#047857" stroke-width="2" />
+          <g transform="translate(0, 70)">
+            <rect x="-58" y="-14" width="116" height="26" rx="13" class="loc-label-bg" />
+            <text y="4" text-anchor="middle" class="loc-label-text">🛒 El Súper</text>
+          </g>
+          <g class="loc-badge" id="badge-super" transform="translate(82, -56)"></g>
+        </g>
+
+        <!-- PLAYER AVATAR -->
+        <g id="player-avatar" transform="translate(178, 465)">
+          <circle r="22" fill="#facc15" opacity="0.32" class="avatar-pulse" />
+          <circle r="16" fill="#0f172a" stroke="#facc15" stroke-width="3.5" />
+          <text y="6" text-anchor="middle" font-size="17">🧑‍🎓</text>
+        </g>
+      </svg>
+
+      <!-- DIRECT ACTION DOCK -->
+      <div class="action-dock" id="action-dock">
+        <div class="dock-left">
+          <span class="dock-icon" id="dock-icon">🏪</span>
+          <div>
+            <div class="dock-title" id="dock-title">Parada 1: El Kiosco</div>
+            <div class="dock-sub" id="dock-sub">Toca el edificio que brilla o pulsa el botón</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-dock-go">Ir ahora →</button>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  </main>
+
+  <!-- SCENE MODAL -->
+  <div class="scene-backdrop hidden" id="scene-backdrop" role="dialog" aria-modal="true">
+    <div class="scene-modal" id="scene-modal"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

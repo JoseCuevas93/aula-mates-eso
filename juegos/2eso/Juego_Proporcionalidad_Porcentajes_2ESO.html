@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Respuestas Arriba! — Proporcionalidad y Porcentajes (2.º ESO)</title>
+  <style>
+    :root {
+      --navy: #16325c;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- TOP BAR ---------- */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span {
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+    .btn-ghost.active { background: #38bdf8; color: #0f172a; }
+
+    /* ---------- SETUP SCREEN ---------- */
+    #setup-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .setup-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 36px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .setup-card h2 {
+      font-size: 2rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .setup-card p.lead {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .rules-box {
+      background: var(--blue-soft);
+      border-left: 5px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+    .rules-box ul { margin-left: 20px; margin-top: 6px; }
+
+    .setup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .setup-row label { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      font-size: 1.5rem;
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 2px solid var(--border);
+    }
+    .stepper button:hover { background: #dbeafe; }
+    .stepper span {
+      font-size: 1.6rem;
+      font-weight: 800;
+      min-width: 44px;
+      text-align: center;
+      color: var(--navy);
+    }
+
+    .lang-checks {
+      display: flex;
+      gap: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .lang-checks label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .lang-checks input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+    .btn-start {
+      margin-top: 24px;
+      width: 100%;
+      padding: 18px;
+      font-size: 1.4rem;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .btn-start:hover { background: #1d4ed8; }
+
+    /* ---------- GAME SCREEN ---------- */
+    #game-screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 18px 24px 20px;
+      gap: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Meta + Timer Strip */
+    .round-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .round-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .pill-round { background: var(--navy); color: #fff; }
+    .pill-topic { background: var(--blue-soft); color: var(--blue); border: 2px solid #bfdbfe; }
+    .pill-pts { background: var(--amber-soft); color: var(--amber); border: 2px solid #fde68a; }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 14px;
+    }
+    #timer-display {
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 88px;
+      text-align: center;
+      color: var(--navy);
+    }
+    #timer-display.urgent { color: var(--red); animation: pulse 0.8s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .btn-timer {
+      padding: 8px 14px;
+      font-size: 0.98rem;
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 1px solid #bfdbfe;
+    }
+    .btn-timer:hover { background: #dbeafe; }
+    .btn-timer.running { background: var(--amber-soft); color: var(--amber); border-color: #fcd34d; }
+
+    /* Question Card */
+    .question-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 34px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-es {
+      font-size: clamp(1.55rem, 2.6vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text);
+    }
+
+    .q-tr {
+      font-size: clamp(1.1rem, 1.7vw, 1.48rem);
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.38;
+      padding-left: 14px;
+      border-left: 4px solid #cbd5e1;
+    }
+
+    .hint-box {
+      display: none;
+      background: var(--amber-soft);
+      border-left: 5px solid #d97706;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #78350f;
+    }
+
+    .solution-box {
+      display: none;
+      background: var(--green-soft);
+      border: 2px solid #86efac;
+      border-left: 6px solid var(--green);
+      padding: 16px 22px;
+      border-radius: 12px;
+    }
+    .solution-answer {
+      font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .solution-steps {
+      font-size: 1.18rem;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn-control {
+      padding: 12px 20px;
+      font-size: 1.08rem;
+      border-radius: 12px;
+    }
+    .btn-hint { background: var(--amber-soft); color: var(--amber); border: 2px solid #fcd34d; }
+    .btn-hint:hover { background: #fde68a; }
+    .btn-sol { background: var(--green); color: #fff; }
+    .btn-sol:hover { background: #166534; }
+    .btn-nav { background: var(--card); color: var(--navy); border: 2px solid var(--border); }
+    .btn-nav:hover { background: #e2e8f0; }
+    .btn-nav-primary { background: var(--navy); color: #fff; }
+    .btn-nav-primary:hover { background: #0f2547; }
+
+    /* Scoreboard */
+    .scoreboard-wrap {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    .scoreboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .scoreboard-head h3 {
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .scoreboard-head span {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .team-card {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .team-card:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .team-card.awarded {
+      background: var(--green-soft);
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2);
+    }
+    .team-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: center;
+    }
+    .team-score {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+    .team-card.awarded .team-score { color: var(--green); }
+    .team-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--green);
+      height: 16px;
+    }
+
+    /* ---------- PODIUM MODAL ---------- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 30px 34px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-card h2 {
+      font-size: 2.1rem;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .podium-row.rank-1 { background: #fef9c3; border-color: #eab308; font-size: 1.45rem; }
+    .podium-row.rank-2 { background: #f1f5f9; border-color: #94a3b8; font-size: 1.32rem; }
+    .podium-row.rank-3 { background: #ffedd5; border-color: #f97316; font-size: 1.25rem; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🎯 ¡Respuestas Arriba!</h1>
+    <span>2.º ESO · Proporcionalidad y Porcentajes</span>
+  </div>
+  <div class="header-actions">
+    <button id="toggle-en" class="btn-ghost active" onclick="toggleLang('en')">EN</button>
+    <button id="toggle-ru" class="btn-ghost active" onclick="toggleLang('ru')">RU</button>
+    <button id="toggle-sound" class="btn-ghost active" onclick="toggleSound()">🔔 Sonido</button>
+    <button class="btn-ghost" onclick="openPodium()">🏆 Podio</button>
+    <button class="btn-ghost" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+  </div>
+</header>
+
+<!-- SETUP SCREEN -->
+<section id="setup-screen">
+  <div class="setup-card">
+    <h2>Juego de repaso por parejas (en papel)</h2>
+    <p class="lead">Proyecta las 12 rondas en la pantalla digital. Las parejas resuelven en papel sin móvil y levantan su respuesta al acabar el tiempo.</p>
+
+    <div class="rules-box">
+      <strong>Cómo se juega (muy simple):</strong>
+      <ul>
+        <li>Pulsa <strong>Iniciar</strong> para activar el cronómetro de la ronda.</li>
+        <li>Al terminar el tiempo: <strong>«¡3, 2, 1, papel arriba!»</strong>.</li>
+        <li>Pulsa <strong>Ver solución</strong> y haz <strong>clic en las parejas que hayan acertado</strong> para sumarles los puntos automáticamente.</li>
+      </ul>
+    </div>
+
+    <div class="setup-row">
+      <label>Número de parejas en clase:</label>
+      <div class="stepper">
+        <button onclick="changeTeamCount(-1)">−</button>
+        <span id="setup-team-count">10</span>
+        <button onclick="changeTeamCount(1)">+</button>
+      </div>
+    </div>
+
+    <div class="setup-row">
+      <label>Traducciones en pantalla (cursiva):</label>
+      <div class="lang-checks">
+        <label><input type="checkbox" id="chk-en" checked /> Inglés (EN)</label>
+        <label><input type="checkbox" id="chk-ru" checked /> Ruso (RU)</label>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startGame()">▶ Empezar juego (12 rondas)</button>
+  </div>
+</section>
+
+<!-- GAME SCREEN -->
+<main id="game-screen">
+  <div class="round-strip">
+    <div class="round-pills">
+      <span id="pill-round" class="pill pill-round">Ronda 1 / 12</span>
+      <span id="pill-topic" class="pill pill-topic">Porcentajes simples</span>
+      <span id="pill-pts" class="pill pill-pts">+100 ptos</span>
+    </div>
+
+    <div class="timer-box">
+      <span id="timer-display">01:30</span>
+      <button id="btn-timer-toggle" class="btn-timer" onclick="toggleTimer()">▶ Iniciar</button>
+      <button class="btn-timer" onclick="addTime(30)">+30s</button>
+      <button class="btn-timer" onclick="resetTimer()">↺</button>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div id="q-es" class="q-es"></div>
+    <div id="q-en" class="q-tr"></div>
+    <div id="q-ru" class="q-tr"></div>
+
+    <div id="hint-box" class="hint-box"></div>
+    <div id="solution-box" class="solution-box">
+      <div id="sol-answer" class="solution-answer"></div>
+      <div id="sol-steps" class="solution-steps"></div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="controls-group">
+      <button class="btn-control btn-hint" onclick="toggleHint()">💡 Pista</button>
+      <button class="btn-control btn-sol" onclick="toggleSolution()">✅ Ver solución</button>
+    </div>
+    <div class="controls-group">
+      <button id="btn-prev" class="btn-control btn-nav" onclick="goQuestion(-1)">⬅ Anterior</button>
+      <button id="btn-next" class="btn-control btn-nav-primary" onclick="goQuestion(1)">Siguiente ➡</button>
+    </div>
+  </div>
+
+  <div class="scoreboard-wrap">
+    <div class="scoreboard-head">
+      <h3>📊 Marcador por parejas</h3>
+      <span>Haz clic en cada pareja que acierte esta ronda para sumar (o quitar) los puntos. Doble clic en el nombre para editarlo.</span>
+    </div>
+    <div id="teams-grid" class="teams-grid"></div>
+  </div>
+</main>
+
+<!-- PODIUM MODAL -->
+<div id="podium-modal" class="modal-overlay" onclick="if(event.target===this) closePodium()">
+  <div class="modal-card">
+    <h2>🏆 Clasificación Final</h2>
+    <div id="podium-list" class="podium-list"></div>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-control btn-nav-primary" onclick="closePodium()">Volver al juego</button>
+      <button class="btn-control btn-nav" onclick="resetAll()">Nueva partida</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS = [
+    {
+      topic: "Porcentajes simples",
+      points: 100,
+      seconds: 90,
+      es: "Calcula el 25 % de 320.",
+      en: "Calculate 25% of 320.",
+      ru: "Вычисли 25 % от 320.",
+      hint: "El 25 % equivale a dividir entre 4 (o multiplicar por 0,25).",
+      answer: "80",
+      steps: "0,25 × 320 = 80   (o bien: 320 ÷ 4 = 80)."
+    },
+    {
+      topic: "Proporcionalidad directa",
+      points: 100,
+      seconds: 120,
+      es: "Una panadería usa 3 kg de harina para hacer 12 barras de pan. ¿Cuántos kilos de harina necesitará para hacer 20 barras?",
+      en: "A bakery uses 3 kg of flour to make 12 loaves of bread. How many kilograms of flour will it need to make 20 loaves?",
+      ru: "Пекарня использует 3 кг муки, чтобы испечь 12 батонов хлеба. Сколько килограммов муки понадобится для 20 батонов?",
+      hint: "Más barras de pan → más kilos de harina (Proporcionalidad DIRECTA).",
+      answer: "5 kg de harina",
+      steps: "3 / 12 = x / 20  ⇒  x = (3 × 20) / 12 = 60 / 12 = 5 kg."
+    },
+    {
+      topic: "Proporcionalidad inversa",
+      points: 100,
+      seconds: 120,
+      es: "3 jardineros tardan 8 horas en cortar el césped de un parque. ¿Cuánto tardarán 6 jardineros trabajando al mismo ritmo?",
+      en: "3 gardeners take 8 hours to mow the grass in a park. How long will 6 gardeners take working at the same pace?",
+      ru: "3 садовника косят траву в парке за 8 часов. Сколько времени потребуется 6 садовникам при той же скорости работы?",
+      hint: "Más jardineros → menos horas (Proporcionalidad INVERSA).",
+      answer: "4 horas",
+      steps: "3 × 8 = 6 × x  ⇒  x = 24 / 6 = 4 horas."
+    },
+    {
+      topic: "Porcentajes simples (%)",
+      points: 100,
+      seconds: 120,
+      es: "En una mochila hay 20 cuadernos y 6 son de Matemáticas. ¿Qué porcentaje de los cuadernos son de Matemáticas?",
+      en: "There are 20 notebooks in a backpack and 6 of them are Maths notebooks. What percentage of the notebooks are Maths notebooks?",
+      ru: "В рюкзаке 20 тетрадей, из них 6 — по математике. Какой процент тетрадей — по математике?",
+      hint: "Divide la parte entre el total y multiplica por 100.",
+      answer: "30 %",
+      steps: "(6 / 20) × 100 = 0,30 × 100 = 30 %."
+    },
+    {
+      topic: "Disminución porcentual",
+      points: 150,
+      seconds: 120,
+      es: "Una camiseta cuesta 40 € y tiene un 15 % de descuento. ¿Cuánto pagaremos finalmente por la camiseta?",
+      en: "A T-shirt costs €40 and has a 15% discount. How much will we pay for the T-shirt in the end?",
+      ru: "Футболка стоит 40 € и продаётся со скидкой 15 %. Сколько мы заплатим за футболку в итоге?",
+      hint: "Si descuentan un 15 %, pagamos el 85 % (índice de variación = 0,85).",
+      answer: "34 €",
+      steps: "Descuento: 15 % de 40 = 6 €  ⇒  40 − 6 = 34 €   (o 40 × 0,85 = 34 €)."
+    },
+    {
+      topic: "Aumento porcentual (IVA)",
+      points: 150,
+      seconds: 120,
+      es: "Un videojuego cuesta 50 € sin IVA. Si se le añade un 21 % de IVA, ¿cuál es su precio final?",
+      en: "A video game costs €50 without VAT. If 21% VAT is added, what is its final price?",
+      ru: "Видеоигра стоит 50 € без НДС. Если добавить 21 % НДС, какова будет её окончательная цена?",
+      hint: "Aumentar un 21 % equivale a multiplicar por 1,21.",
+      answer: "60,50 €",
+      steps: "IVA: 21 % de 50 = 10,50 €  ⇒  50 + 10,50 = 60,50 €   (o 50 × 1,21 = 60,50 €)."
+    },
+    {
+      topic: "Porcentajes (hallar el total)",
+      points: 150,
+      seconds: 150,
+      es: "El 20 % de los alumnos de un club juegan al ajedrez. Si hay 14 jugadores de ajedrez, ¿cuántos alumnos tiene el club en total?",
+      en: "20% of the students in a club play chess. If there are 14 chess players, how many students are in the club in total?",
+      ru: "20 % учеников клуба играют в шахматы. Если в шахматы играют 14 человек, сколько всего учеников в клубе?",
+      hint: "Plantea 0,20 · x = 14 (o piensa cuántas veces cabe el 20 % en el 100 %).",
+      answer: "70 alumnos",
+      steps: "0,20 · x = 14  ⇒  x = 14 / 0,20 = 70 alumnos."
+    },
+    {
+      topic: "Reparto directo",
+      points: 150,
+      seconds: 150,
+      es: "Dos hermanos reparten 180 € de forma directamente proporcional a sus edades: 8 años y 10 años. ¿Cuánto recibe cada uno?",
+      en: "Two siblings share €180 in direct proportion to their ages: 8 years old and 10 years old. How much does each receive?",
+      ru: "Два брата делят 180 € прямо пропорционально своему возрасту: 8 лет и 10 лет. Сколько получит каждый?",
+      hint: "Suma las edades (8 + 10) y calcula cuántos euros corresponden a cada año.",
+      answer: "80 € y 100 €",
+      steps: "8 + 10 = 18  ⇒  k = 180 / 18 = 10 €/año  ⇒  8 × 10 = 80 €  y  10 × 10 = 100 €."
+    },
+    {
+      topic: "Reparto inverso",
+      points: 200,
+      seconds: 180,
+      es: "Se reparten 150 cromos entre dos amigos de forma inversamente proporcional a sus fallos en un juego: 2 fallos y 3 fallos. ¿Cuántos cromos recibe cada uno?",
+      en: "150 trading cards are shared between two friends inversely proportional to their mistakes in a game: 2 mistakes and 3 mistakes. How many cards does each receive?",
+      ru: "150 карточек делят между двумя друзьями обратно пропорционально числу их ошибок в игре: 2 ошибки и 3 ошибки. Сколько карточек получит каждый?",
+      hint: "Reparte proporcionalmente a 1/2 y 1/3 (con denominador común 6 → reparto directo a 3 y 2).",
+      answer: "90 cromos (2 fallos) y 60 cromos (3 fallos)",
+      steps: "1/2 = 3/6 y 1/3 = 2/6  ⇒  3 + 2 = 5 partes  ⇒  k = 150 / 5 = 30  ⇒  3 × 30 = 90 y 2 × 30 = 60."
+    },
+    {
+      topic: "Compuesta (3 magnitudes)",
+      points: 200,
+      seconds: 180,
+      es: "4 impresoras imprimen 200 hojas en 5 minutos. ¿Cuántas hojas imprimirán 6 impresoras en 10 minutos?",
+      en: "4 printers print 200 sheets in 5 minutes. How many sheets will 6 printers print in 10 minutes?",
+      ru: "4 принтера печатают 200 листов за 5 минут. Сколько листов напечатают 6 принтеров за 10 минут?",
+      hint: "Impresoras ↔ Hojas (Directa)  y  Minutos ↔ Hojas (Directa).",
+      answer: "600 hojas",
+      steps: "200 / x = (4 / 6) × (5 / 10) = 20 / 60 = 1 / 3  ⇒  x = 200 × 3 = 600 hojas."
+    },
+    {
+      topic: "Compuesta (3 magnitudes)",
+      points: 200,
+      seconds: 180,
+      es: "5 máquinas fabrican 300 piezas en 6 horas. ¿Cuántas horas necesitarán 10 máquinas para fabricar 600 piezas?",
+      en: "5 machines produce 300 parts in 6 hours. How many hours will 10 machines need to produce 600 parts?",
+      ru: "5 станков изготавливают 300 деталей за 6 часов. Сколько часов потребуется 10 станкам, чтобы изготовить 600 деталей?",
+      hint: "Piezas ↔ Horas (Directa)  y  Máquinas ↔ Horas (Inversa). ¡Ojo con el doble de máquinas y el doble de piezas!",
+      answer: "6 horas",
+      steps: "6 / x = (300 / 600) × (10 / 5) = (1 / 2) × 2 = 1  ⇒  x = 6 horas."
+    },
+    {
+      topic: "Ronda Final · Precio original",
+      points: 250,
+      seconds: 180,
+      es: "Con un 25 % de descuento, una mochila cuesta 36 €. ¿Cuál era su precio original antes de la rebaja?",
+      en: "With a 25% discount, a backpack costs €36. What was its original price before the discount?",
+      ru: "Со скидкой 25 % рюкзак стоит 36 €. Какова была его первоначальная цена до скидки?",
+      hint: "36 € no es el 100 %: es el 75 % del precio original (0,75 · x = 36).",
+      answer: "48 €",
+      steps: "0,75 · x = 36  ⇒  x = 36 / 0,75 = 48 €   (Comprobación: 25 % de 48 = 12 €; 48 − 12 = 36 €)."
+    }
+  ];
+
+  let teamCount = 10;
+  let teams = [];
+  let awardedPerRound = []; // Array of Sets of team indices
+  let currentIdx = 0;
+  let showEn = true;
+  let showRu = true;
+  let soundOn = true;
+
+  let remainingSec = 90;
+  let timerHandle = null;
+
+  function changeTeamCount(delta) {
+    teamCount = Math.max(2, Math.min(18, teamCount + delta));
+    document.getElementById("setup-team-count").textContent = teamCount;
+  }
+
+  function startGame() {
+    showEn = document.getElementById("chk-en").checked;
+    showRu = document.getElementById("chk-ru").checked;
+    syncLangButtons();
+
+    teams = Array.from({ length: teamCount }, (_, i) => ({
+      name: `Pareja ${i + 1}`,
+      score: 0
+    }));
+    awardedPerRound = QUESTIONS.map(() => new Set());
+    currentIdx = 0;
+
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("game-screen").style.display = "flex";
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    stopTimer();
+    const q = QUESTIONS[currentIdx];
+    remainingSec = q.seconds;
+    updateTimerDisplay();
+
+    document.getElementById("pill-round").textContent = `Ronda ${currentIdx + 1} / ${QUESTIONS.length}`;
+    document.getElementById("pill-topic").textContent = q.topic;
+    document.getElementById("pill-pts").textContent = `+${q.points} ptos`;
+
+    document.getElementById("q-es").textContent = `${currentIdx + 1}. ${q.es}`;
+    document.getElementById("q-en").textContent = q.en;
+    document.getElementById("q-ru").textContent = q.ru;
+    applyLangVisibility();
+
+    const hintEl = document.getElementById("hint-box");
+    hintEl.style.display = "none";
+    hintEl.textContent = "💡 Pista: " + q.hint;
+
+    const solEl = document.getElementById("solution-box");
+    solEl.style.display = "none";
+    document.getElementById("sol-answer").textContent = "✅ Solución: " + q.answer;
+    document.getElementById("sol-steps").textContent = q.steps;
+
+    document.getElementById("btn-prev").disabled = currentIdx === 0;
+    document.getElementById("btn-prev").style.opacity = currentIdx === 0 ? "0.45" : "1";
+
+    const nextBtn = document.getElementById("btn-next");
+    if (currentIdx === QUESTIONS.length - 1) {
+      nextBtn.textContent = "🏆 Ver podio final";
+    } else {
+      nextBtn.textContent = "Siguiente ➡";
+    }
+
+    renderTeams();
+  }
+
+  function renderTeams() {
+    const grid = document.getElementById("teams-grid");
+    grid.innerHTML = "";
+    const awardedSet = awardedPerRound[currentIdx];
+    const pts = QUESTIONS[currentIdx].points;
+
+    teams.forEach((team, idx) => {
+      const isAwarded = awardedSet.has(idx);
+      const card = document.createElement("div");
+      card.className = "team-card" + (isAwarded ? " awarded" : "");
+      card.onclick = () => toggleTeamPoint(idx);
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "team-name";
+      nameEl.textContent = team.name;
+      nameEl.ondblclick = (e) => {
+        e.stopPropagation();
+        const nuevo = prompt("Nombre de la pareja:", team.name);
+        if (nuevo && nuevo.trim()) {
+          team.name = nuevo.trim();
+          renderTeams();
+        }
+      };
+
+      const scoreEl = document.createElement("div");
+      scoreEl.className = "team-score";
+      scoreEl.textContent = team.score;
+
+      const badgeEl = document.createElement("div");
+      badgeEl.className = "team-badge";
+      badgeEl.textContent = isAwarded ? `✓ +${pts}` : "";
+
+      card.appendChild(nameEl);
+      card.appendChild(scoreEl);
+      card.appendChild(badgeEl);
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleTeamPoint(teamIdx) {
+    const set = awardedPerRound[currentIdx];
+    const pts = QUESTIONS[currentIdx].points;
+    if (set.has(teamIdx)) {
+      set.delete(teamIdx);
+      teams[teamIdx].score -= pts;
+    } else {
+      set.add(teamIdx);
+      teams[teamIdx].score += pts;
+    }
+    renderTeams();
+  }
+
+  function goQuestion(delta) {
+    if (delta === 1 && currentIdx === QUESTIONS.length - 1) {
+      openPodium();
+      return;
+    }
+    const next = currentIdx + delta;
+    if (next >= 0 && next < QUESTIONS.length) {
+      currentIdx = next;
+      renderQuestion();
+    }
+  }
+
+  function toggleHint() {
+    const el = document.getElementById("hint-box");
+    el.style.display = el.style.display === "block" ? "none" : "block";
+  }
+
+  function toggleSolution() {
+    const el = document.getElementById("solution-box");
+    el.style.display = el.style.display === "block" ? "none" : "block";
+    if (el.style.display === "block") stopTimer();
+  }
+
+  /* ---------- TIMER ---------- */
+  function updateTimerDisplay() {
+    const m = Math.floor(remainingSec / 60);
+    const s = remainingSec % 60;
+    const el = document.getElementById("timer-display");
+    el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    el.classList.toggle("urgent", remainingSec <= 15 && remainingSec > 0);
+  }
+
+  function toggleTimer() {
+    if (timerHandle) {
+      stopTimer();
+    } else {
+      if (remainingSec <= 0) remainingSec = QUESTIONS[currentIdx].seconds;
+      const btn = document.getElementById("btn-timer-toggle");
+      btn.textContent = "⏸ Pausar";
+      btn.classList.add("running");
+      timerHandle = setInterval(() => {
+        remainingSec--;
+        updateTimerDisplay();
+        if (remainingSec <= 0) {
+          stopTimer();
+          playChime();
+        }
+      }, 1000);
+    }
+  }
+
+  function stopTimer() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    const btn = document.getElementById("btn-timer-toggle");
+    if (btn) {
+      btn.textContent = "▶ Iniciar";
+      btn.classList.remove("running");
+    }
+  }
+
+  function addTime(sec) {
+    remainingSec += sec;
+    updateTimerDisplay();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    remainingSec = QUESTIONS[currentIdx].seconds;
+    updateTimerDisplay();
+  }
+
+  function playChime() {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  /* ---------- LANGUAGES, SOUND, FULLSCREEN, PODIUM ---------- */
+  function syncLangButtons() {
+    document.getElementById("toggle-en").classList.toggle("active", showEn);
+    document.getElementById("toggle-ru").classList.toggle("active", showRu);
+  }
+
+  function applyLangVisibility() {
+    document.getElementById("q-en").classList.toggle("hidden", !showEn);
+    document.getElementById("q-ru").classList.toggle("hidden", !showRu);
+  }
+
+  function toggleLang(lang) {
+    if (lang === "en") showEn = !showEn;
+    if (lang === "ru") showRu = !showRu;
+    syncLangButtons();
+    applyLangVisibility();
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    const btn = document.getElementById("toggle-sound");
+    btn.classList.toggle("active", soundOn);
+    btn.textContent = soundOn ? "🔔 Sonido" : "🔕 Silencio";
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  function openPodium() {
+    if (!teams.length) return;
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    const list = document.getElementById("podium-list");
+    list.innerHTML = "";
+    const medals = ["🥇", "🥈", "🥉"];
+    sorted.forEach((t, i) => {
+      const row = document.createElement("div");
+      row.className = "podium-row" + (i < 3 ? ` rank-${i + 1}` : "");
+      const prefix = i < 3 ? medals[i] : `${i + 1}.º`;
+      row.innerHTML = `<span>${prefix} &nbsp; ${t.name}</span><span>${t.score} ptos</span>`;
+      list.appendChild(row);
+    });
+    document.getElementById("podium-modal").classList.add("open");
+  }
+
+  function closePodium() {
+    document.getElementById("podium-modal").classList.remove("open");
+  }
+
+  function resetAll() {
+    closePodium();
+    stopTimer();
+    document.getElementById("game-screen").style.display = "none";
+    document.getElementById("setup-screen").style.display = "flex";
+  }
+</script>
+</body>
+</html>
