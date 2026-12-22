@@ -1,0 +1,73 @@
+{
+  "version": "2026-12-v1",
+  "packs": [
+    {
+      "id": "pack-clasicos-espacio",
+      "minTier": 1,
+      "maxTier": 2,
+      "questions": [
+        {
+          "id": "ext-race-1",
+          "category": "Lógica Espacial",
+          "prompt": "En una carrera de naves, adelantas al piloto que va 2.º. ¿En qué puesto vas ahora?",
+          "options": ["1.º", "2.º", "3.º", "4.º"],
+          "answer": "2.º",
+          "explain": "Si adelantas al 2.º, pasas a ocupar su puesto: el 2.º.",
+          "timeSec": 22
+        },
+        {
+          "id": "ext-months-1",
+          "category": "Lógica Rápida",
+          "prompt": "¿Cuántos meses del año tienen al menos 28 días?",
+          "options": ["Solo 1", "6 meses", "11 meses", "Los 12 meses"],
+          "answer": "Los 12 meses",
+          "explain": "¡Todos los 12 meses tienen al menos 28 días!",
+          "timeSec": 20
+        }
+      ]
+    },
+    {
+      "id": "pack-logica-avanzada",
+      "minTier": 3,
+      "maxTier": 5,
+      "questions": [
+        {
+          "id": "ext-robots-1",
+          "category": "Lógica de Taller",
+          "prompt": "3 robots montan 3 satélites en 3 minutos. ¿Cuánto tardan 9 robots en montar 9 satélites?",
+          "options": ["1 min", "3 min", "6 min", "9 min"],
+          "answer": "3 min",
+          "explain": "Cada robot tarda 3 minutos en montar 1 satélite; trabajando a la vez, 9 robots montan 9 en 3 min.",
+          "timeSec": 26
+        },
+        {
+          "id": "ext-laser-battery",
+          "category": "Acertijo Galáctico",
+          "prompt": "Un láser y una pila cuestan 110 € juntos. El láser cuesta 100 € más que la pila. ¿Cuánto cuesta la pila?",
+          "options": ["5 €", "10 €", "15 €", "20 €"],
+          "answer": "5 €",
+          "explain": "Pila 5 € + Láser 105 € (100 € más) = 110 €.",
+          "timeSec": 26
+        },
+        {
+          "id": "ext-bacteria",
+          "category": "Lógica Exponencial",
+          "prompt": "Un cristal espacial duplica su tamaño cada minuto y llena una cápsula en 20 min. ¿En qué minuto estaba por la mitad?",
+          "options": ["Minuto 10", "Minuto 15", "Minuto 18", "Minuto 19"],
+          "answer": "Minuto 19",
+          "explain": "Al duplicarse cada minuto, 1 minuto antes de llenarse (minuto 19) estaba justo a la mitad.",
+          "timeSec": 26
+        },
+        {
+          "id": "ext-pct-updown",
+          "category": "Porcentaje Lógico",
+          "prompt": "Un reactor sube su precio un 10 % y luego baja un 10 %. Respecto al inicio, el precio final es...",
+          "options": ["Igual", "1 % menor", "1 % mayor", "10 % menor"],
+          "answer": "1 % menor",
+          "explain": "Con 100 €: sube a 110 €, baja el 10 % (11 €) y queda en 99 € (1 % menor).",
+          "timeSec": 26
+        }
+      ]
+    }
+  ]
+}

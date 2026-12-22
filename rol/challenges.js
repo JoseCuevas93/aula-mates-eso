@@ -1,8 +1,17 @@
 /**
- * NOVA CALC — Generador de retos de Cálculo Mental y Lógica General (5 niveles de dificultad)
- * Cada reto devuelve: { category, prompt, options: [4 strings], answer: string, explain: string, timeSec: number }
+ * NOVA CALC — Motor Anti-Repetición de Cálculo Mental y Lógica Dinámica
+ * - Generadores procedurales tanto de cálculo como de lógica (miles de preguntas únicas).
+ * - Memoria anti-repetición por jugador (nunca repite una pregunta ni dos categorías seguidas).
+ * - Desbloqueo progresivo de nuevas mecánicas según nivel/victorias del piloto.
+ * - Carga automática de tandas externas desde ./extra-questions.json.
  */
 (function () {
+  const DAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const PILOTS = ['Ana', 'Luis', 'Sofía', 'Marco', 'Nora', 'Leo', 'Clara', 'Hugo', 'Vega', 'Dani'];
+
+  let externalPacks = [];
+  let lastCategory = '';
+
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -20,9 +29,19 @@
     return copy;
   }
 
-  function makeNumericOptions(correct, deltas) {
+  function gcd(a, b) {
+    let x = Math.abs(a), y = Math.abs(b);
+    while (y) { const t = x % y; x = y; y = t; }
+    return x;
+  }
+
+  function lcm(a, b) {
+    return Math.abs(a * b) / gcd(a, b);
+  }
+
+  function makeNumericOptions(correct, deltas, suffix = '') {
     const set = new Set([correct]);
-    const pool = shuffle(deltas || [-10, -4, -3, -2, -1, 1, 2, 3, 4, 5, 10]);
+    const pool = shuffle(deltas || [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10]);
     for (const d of pool) {
       if (set.size >= 4) break;
       const cand = correct + d;
@@ -30,223 +49,29 @@
     }
     let step = 1;
     while (set.size < 4) {
-      set.add(correct + step);
+      if (!set.has(correct + step)) set.add(correct + step);
       step++;
     }
-    return shuffle(Array.from(set).map(String));
+    return shuffle(Array.from(set).map((v) => `${v}${suffix}`));
   }
 
-  function fmtSigned(n) {
-    return n < 0 ? `(${n})` : String(n);
+  function fmtTime(h, m) {
+    return `${String(h % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
-  /* ---------- BANCO DE LÓGICA GENERAL POR NIVEL ---------- */
-  const LOGIC_BANK = {
-    1: [
-      {
-        prompt: 'Completa la serie lógica:  3,  6,  9,  12,  ¿?',
-        options: ['14', '15', '16', '18'],
-        answer: '15',
-        explain: 'Se suma 3 en cada paso: 12 + 3 = 15.'
-      },
-      {
-        prompt: 'Completa la serie:  2,  4,  8,  16,  ¿?',
-        options: ['24', '30', '32', '36'],
-        answer: '32',
-        explain: 'Cada número es el doble del anterior: 16 × 2 = 32.'
-      },
-      {
-        prompt: 'Si 3 drones cuestan 18 créditos, ¿cuánto cuestan 5 drones?',
-        options: ['25', '28', '30', '35'],
-        answer: '30',
-        explain: 'Cada dron cuesta 18 : 3 = 6 créditos ⇒ 5 × 6 = 30.'
-      },
-      {
-        prompt: '¿Qué número NO encaja en este grupo?  12,  18,  25,  30',
-        options: ['12', '18', '25', '30'],
-        answer: '25',
-        explain: 'Todos son múltiplos de 6 menos el 25.'
-      },
-      {
-        prompt: 'En una carrera espacial, adelantas al que va 2.º. ¿En qué posición vas ahora?',
-        options: ['1.º', '2.º', '3.º', '4.º'],
-        answer: '2.º',
-        explain: 'Si adelantas al 2.º, pasas a ocupar su puesto: el 2.º.'
-      },
-      {
-        prompt: 'Una nave sale a las 14:40 y tarda 35 minutos. ¿A qué hora llega?',
-        options: ['15:05', '15:10', '15:15', '15:25'],
-        answer: '15:15',
-        explain: '14:40 + 20 min = 15:00; + 15 min = 15:15.'
-      }
-    ],
-    2: [
-      {
-        prompt: 'Completa la secuencia:  5,  7,  10,  14,  19,  ¿?',
-        options: ['24', '25', '26', '27'],
-        answer: '25',
-        explain: 'Los saltos aumentan de 1 en 1 (+2, +3, +4, +5, +6) ⇒ 19 + 6 = 25.'
-      },
-      {
-        prompt: 'Si el doble de un número más 4 es 20, ¿qué número es?',
-        options: ['6', '8', '10', '12'],
-        answer: '8',
-        explain: '20 − 4 = 16; la mitad de 16 es 8.'
-      },
-      {
-        prompt: 'Un escudo de 80 créditos tiene un 25 % de descuento. ¿Cuánto cuesta?',
-        options: ['55', '60', '65', '70'],
-        answer: '60',
-        explain: 'El 25 % es la cuarta parte: 80 : 4 = 20 ⇒ 80 − 20 = 60.'
-      },
-      {
-        prompt: 'Ana es mayor que Luis, y Carlos es menor que Luis. ¿Quién es el mayor?',
-        options: ['Ana', 'Luis', 'Carlos', 'Tienen la misma edad'],
-        answer: 'Ana',
-        explain: 'Orden de mayor a menor: Ana > Luis > Carlos.'
-      },
-      {
-        prompt: 'Completa la secuencia:  1,  4,  9,  16,  25,  ¿?',
-        options: ['30', '34', '36', '42'],
-        answer: '36',
-        explain: 'Son los cuadrados perfectos: 1², 2², 3², 4², 5², 6² = 36.'
-      },
-      {
-        prompt: 'Si 4 baterías duran 12 horas en total, ¿cuánto duran 7 baterías iguales?',
-        options: ['18 h', '20 h', '21 h', '24 h'],
-        answer: '21 h',
-        explain: 'Cada batería dura 12 : 4 = 3 horas ⇒ 7 × 3 = 21 horas.'
-      }
-    ],
-    3: [
-      {
-        prompt: 'Secuencia de Fibonacci:  2,  3,  5,  8,  13,  21,  ¿?',
-        options: ['29', '32', '34', '36'],
-        answer: '34',
-        explain: 'Cada término es la suma de los dos anteriores: 13 + 21 = 34.'
-      },
-      {
-        prompt: 'Pienso un número, lo multiplico por 3 y le resto 7: sale 20. ¿Qué número pensé?',
-        options: ['7', '8', '9', '11'],
-        answer: '9',
-        explain: 'Al revés: 20 + 7 = 27; 27 : 3 = 9.'
-      },
-      {
-        prompt: 'Dos robots construyen 2 piezas en 2 minutos. ¿Cuánto tardan 6 robots en construir 6 piezas?',
-        options: ['1 min', '2 min', '6 min', '12 min'],
-        answer: '2 min',
-        explain: 'Cada robot tarda 2 minutos en hacer 1 pieza. Trabajando a la vez, 6 robots hacen 6 piezas en 2 minutos.'
-      },
-      {
-        prompt: 'Una nave vale 120 créditos y sube un 10 %. ¿Cuál es su nuevo precio?',
-        options: ['126', '130', '132', '136'],
-        answer: '132',
-        explain: '10 % de 120 = 12 ⇒ 120 + 12 = 132.'
-      },
-      {
-        prompt: 'Un sensor parpadea cada 6 s y otro cada 8 s. Si coinciden ahora, ¿en cuántos segundos vuelven a coincidir?',
-        options: ['14 s', '18 s', '24 s', '48 s'],
-        answer: '24 s',
-        explain: 'm.c.m.(6, 8) = 24 segundos.'
-      },
-      {
-        prompt: 'Completa el patrón:  81,  27,  9,  3,  ¿?',
-        options: ['0', '1', '2', '−1'],
-        answer: '1',
-        explain: 'Se divide entre 3 en cada paso: 3 : 3 = 1.'
-      }
-    ],
-    4: [
-      {
-        prompt: 'Completa la serie:  3,  7,  15,  31,  ¿?',
-        options: ['47', '59', '62', '63'],
-        answer: '63',
-        explain: 'Cada número es (el anterior × 2) + 1: 31 × 2 + 1 = 63.'
-      },
-      {
-        prompt: 'Un láser y una pila cuestan 110 € juntos. El láser cuesta 100 € más que la pila. ¿Cuánto cuesta la pila?',
-        options: ['5 €', '10 €', '15 €', '20 €'],
-        answer: '5 €',
-        explain: 'Si la pila cuesta 5 €, el láser cuesta 105 € (100 € más) y suman 110 €.'
-      },
-      {
-        prompt: 'En un cofre hay 3 cajas y dentro de cada caja hay 4 cápsulas. ¿Cuántos objetos hay contando el cofre, cajas y cápsulas?',
-        options: ['12', '15', '16', '19'],
-        answer: '16',
-        explain: '1 cofre + 3 cajas + (3 × 4 = 12 cápsulas) = 16.'
-      },
-      {
-        prompt: 'La suma de tres números consecutivos es 36. ¿Cuál es el mayor de los tres?',
-        options: ['11', '12', '13', '14'],
-        answer: '13',
-        explain: 'El central es 36 : 3 = 12 ⇒ los números son 11, 12 y 13.'
-      },
-      {
-        prompt: 'Si hoy es martes, ¿qué día de la semana será dentro de 16 días?',
-        options: ['Miércoles', 'Jueves', 'Viernes', 'Sábado'],
-        answer: 'Jueves',
-        explain: '16 días = 2 semanas (14 días) + 2 días ⇒ martes + 2 = jueves.'
-      },
-      {
-        prompt: 'Si el 20 % de una energía es 18 unidades, ¿cuál es la energía total (100 %)?',
-        options: ['72', '80', '90', '100'],
-        answer: '90',
-        explain: 'El 20 % es la quinta parte ⇒ 18 × 5 = 90.'
-      }
-    ],
-    5: [
-      {
-        prompt: 'Completa la serie:  2,  6,  12,  20,  30,  ¿?',
-        options: ['40', '42', '44', '48'],
-        answer: '42',
-        explain: 'Son productos n·(n+1): 1·2, 2·3, 3·4, 4·5, 5·6, 6·7 = 42.'
-      },
-      {
-        prompt: 'Una bacteria duplica su tamaño cada minuto y llena un frasco en 20 minutos. ¿En qué minuto estaba por la mitad?',
-        options: ['Minuto 10', 'Minuto 15', 'Minuto 18', 'Minuto 19'],
-        answer: 'Minuto 19',
-        explain: 'Como se duplica cada minuto, justo 1 minuto antes de llenarse (minuto 19) estaba a la mitad.'
-      },
-      {
-        prompt: 'El triple de mi edad hace 2 años es 33. ¿Cuántos años tengo hoy?',
-        options: ['11', '12', '13', '15'],
-        answer: '13',
-        explain: '33 : 3 = 11 (edad hace 2 años) ⇒ hoy tengo 11 + 2 = 13.'
-      },
-      {
-        prompt: 'En una sala hay 5 pilotos y todos chocan la mano una vez con cada uno de los demás. ¿Cuántos saludos hay en total?',
-        options: ['10', '15', '20', '25'],
-        answer: '10',
-        explain: '5 × 4 : 2 = 10 saludos distintos.'
-      },
-      {
-        prompt: 'Un precio sube un 10 % y luego baja un 10 %. Respecto al inicio, el precio final es...',
-        options: ['Igual', '1 % menor', '1 % mayor', '10 % menor'],
-        answer: '1 % menor',
-        explain: 'Ej. con 100 €: sube a 110 €, baja el 10 % (11 €) y queda en 99 € (1 % menor).'
-      },
-      {
-        prompt: 'Completa la secuencia:  1,  2,  6,  24,  120,  ¿?',
-        options: ['240', '480', '600', '720'],
-        answer: '720',
-        explain: 'Se multiplica por 2, 3, 4, 5 y ahora por 6: 120 × 6 = 720 (factoriales).'
-      }
-    ]
-  };
+  /* =========================================================================
+     FAMILIAS DE GENERADORES (Cálculo Mental + Lógica Dinámica Parametrizada)
+     ========================================================================= */
 
-  /* ---------- GENERADORES PROCEDURALES DE CÁLCULO MENTAL ---------- */
-  function genTier1() {
-    const roll = Math.random();
-    if (roll < 0.32) {
-      const q = pick(LOGIC_BANK[1]);
-      return { category: 'Lógica', ...q, options: shuffle(q.options), timeSec: 22 };
-    }
-    if (roll < 0.65) {
-      const a = randInt(14, 58);
-      const b = randInt(9, 39);
+  const GENERATORS = {
+    // --- NIVEL 1 ---
+    t1_addsub: () => {
+      const a = randInt(15, 78);
+      const b = randInt(8, 46);
       const add = Math.random() < 0.55;
       const ans = add ? a + b : a - b;
       return {
+        key: `t1_as_${a}_${add ? '+' : '-'}_${b}`,
         category: 'Cálculo Mental',
         prompt: `Calcula rápido:  ${a} ${add ? '+' : '−'} ${b}`,
         options: makeNumericOptions(ans, [-10, -2, -1, 1, 2, 10]),
@@ -254,47 +79,122 @@
         explain: `${a} ${add ? '+' : '−'} ${b} = ${ans}.`,
         timeSec: 18
       };
-    }
-    const a = randInt(3, 9);
-    const b = randInt(4, 12);
-    const ans = a * b;
-    return {
-      category: 'Multiplicación',
-      prompt: `Calcula:  ${a} × ${b}`,
-      options: makeNumericOptions(ans, [-a, -b, -2, 2, a, b]),
-      answer: String(ans),
-      explain: `${a} × ${b} = ${ans}.`,
-      timeSec: 16
-    };
-  }
+    },
 
-  function genTier2() {
-    const roll = Math.random();
-    if (roll < 0.34) {
-      const q = pick(LOGIC_BANK[2]);
-      return { category: 'Lógica', ...q, options: shuffle(q.options), timeSec: 24 };
-    }
-    if (roll < 0.60) {
-      const a = randInt(4, 14);
-      const b = randInt(2, 7);
+    t1_mul: () => {
+      const a = randInt(3, 9);
+      const b = randInt(4, 12);
+      const ans = a * b;
+      return {
+        key: `t1_mul_${a}_${b}`,
+        category: 'Multiplicación Ágil',
+        prompt: `Calcula:  ${a} × ${b}`,
+        options: makeNumericOptions(ans, [-a, -b, -2, 2, a, b]),
+        answer: String(ans),
+        explain: `${a} × ${b} = ${ans}.`,
+        timeSec: 16
+      };
+    },
+
+    t1_series_arith: () => {
+      const start = randInt(2, 18);
+      const step = randInt(3, 9);
+      const seq = [0, 1, 2, 3].map((i) => start + i * step);
+      const ans = start + 4 * step;
+      return {
+        key: `t1_sa_${start}_${step}`,
+        category: 'Serie Lógica',
+        prompt: `Completa la serie:  ${seq.join(',  ')},  ¿?`,
+        options: makeNumericOptions(ans, [-step, -2, -1, 1, 2, step]),
+        answer: String(ans),
+        explain: `Se suma ${step} en cada paso: ${seq[3]} + ${step} = ${ans}.`,
+        timeSec: 20
+      };
+    },
+
+    t1_clock: () => {
+      const h = randInt(9, 20);
+      const m = pick([15, 20, 25, 30, 35, 40, 45, 50]);
+      const addM = pick([20, 25, 30, 35, 40, 45]);
+      const total = h * 60 + m + addM;
+      const ansH = Math.floor(total / 60);
+      const ansM = total % 60;
+      const ansStr = fmtTime(ansH, ansM);
+      const opts = new Set([ansStr]);
+      for (const delta of [-15, -10, -5, 5, 10, 15, 20]) {
+        if (opts.size >= 4) break;
+        const t2 = total + delta;
+        opts.add(fmtTime(Math.floor(t2 / 60), t2 % 60));
+      }
+      return {
+        key: `t1_clk_${h}_${m}_${addM}`,
+        category: 'Lógica de Horarios',
+        prompt: `Una nave despega a las ${fmtTime(h, m)} y el viaje dura ${addM} minutos. ¿A qué hora aterriza?`,
+        options: shuffle(Array.from(opts)),
+        answer: ansStr,
+        explain: `${fmtTime(h, m)} + ${addM} min = ${ansStr}.`,
+        timeSec: 22
+      };
+    },
+
+    t1_unit_price: () => {
+      const unit = randInt(3, 9);
+      const q1 = randInt(2, 5);
+      const q2 = q1 + randInt(2, 5);
+      const ans = unit * q2;
+      return {
+        key: `t1_up_${unit}_${q1}_${q2}`,
+        category: 'Proporción Mental',
+        prompt: `Si ${q1} drones cuestan ${unit * q1} créditos, ¿cuánto cuestan ${q2} drones iguales?`,
+        options: makeNumericOptions(ans, [-unit, -3, -2, 2, 3, unit]),
+        answer: String(ans),
+        explain: `Cada dron cuesta ${unit * q1} : ${q1} = ${unit} créditos ⇒ ${q2} × ${unit} = ${ans}.`,
+        timeSec: 22
+      };
+    },
+
+    t1_intruder: () => {
+      const base = pick([3, 4, 5, 6, 7]);
+      const mults = shuffle([2, 3, 4, 5, 6, 7, 8]).slice(0, 3).map((k) => k * base);
+      let intruder = base * randInt(3, 7) + randInt(1, base - 1);
+      while (mults.includes(intruder)) intruder++;
+      const all = shuffle([...mults, intruder]).map(String);
+      return {
+        key: `t1_int_${base}_${intruder}`,
+        category: 'Intruso Lógico',
+        prompt: `¿Qué número NO encaja en este grupo?  ${all.join(',  ')}`,
+        options: all,
+        answer: String(intruder),
+        explain: `Todos son múltiplos de ${base} excepto el ${intruder}.`,
+        timeSec: 22
+      };
+    },
+
+    // --- NIVEL 2 ---
+    t2_hierarchy: () => {
+      const a = randInt(4, 18);
+      const b = randInt(2, 8);
       const c = randInt(3, 9);
       const ans = a + b * c;
       const trap = (a + b) * c;
       return {
+        key: `t2_h_${a}_${b}_${c}`,
         category: 'Jerarquía',
         prompt: `Calcula respetando la jerarquía:  ${a} + ${b} × ${c}`,
-        options: makeNumericOptions(ans, [trap - ans, -3, -2, 2, 3, 5]),
+        options: makeNumericOptions(ans, [trap - ans, -4, -2, 2, 4, 6]),
         answer: String(ans),
-        explain: `Primero la multiplicación: ${b} × ${c} = ${b * c}; luego ${a} + ${b * c} = ${ans}.`,
+        explain: `Primero multiplicas: ${b} × ${c} = ${b * c}; luego ${a} + ${b * c} = ${ans}.`,
         timeSec: 20
       };
-    }
-    if (roll < 0.82) {
-      const a = randInt(-14, -3);
-      const b = randInt(4, 16);
+    },
+
+    t2_integers: () => {
+      const a = randInt(-18, -3);
+      const b = randInt(4, 20);
       const sub = Math.random() < 0.5;
       const ans = sub ? a - b : a + b;
       return {
+        key: `t2_int_${a}_${sub ? '-' : '+'}_${b}`,
         category: 'Números Enteros',
         prompt: `Calcula:  ${a} ${sub ? '−' : '+'} ${b}`,
         options: makeNumericOptions(ans, [-ans * 2, -4, -2, 2, 4, 6]),
@@ -302,150 +202,434 @@
         explain: `${a} ${sub ? '−' : '+'} ${b} = ${ans}.`,
         timeSec: 18
       };
-    }
-    const pct = pick([10, 20, 25, 50]);
-    const base = pct === 25 ? pick([40, 60, 80, 120, 160]) : pick([40, 60, 80, 120, 140, 200]);
-    const ans = (base * pct) / 100;
-    return {
-      category: 'Porcentaje Mental',
-      prompt: `Calcula el ${pct} % de ${base}`,
-      options: makeNumericOptions(ans, [-10, -5, -2, 4, 5, 10]),
-      answer: String(ans),
-      explain: `${pct} % de ${base} = (${base} × ${pct}) : 100 = ${ans}.`,
-      timeSec: 20
-    };
-  }
+    },
 
-  function genTier3() {
-    const roll = Math.random();
-    if (roll < 0.36) {
-      const q = pick(LOGIC_BANK[3]);
-      return { category: 'Lógica', ...q, options: shuffle(q.options), timeSec: 26 };
-    }
-    if (roll < 0.62) {
-      const base = randInt(2, 6);
-      const exp = base <= 3 ? 3 : 2;
-      const rootBase = randInt(3, 9);
-      const sq = rootBase * rootBase;
-      const add = Math.random() < 0.55;
-      const pVal = Math.pow(base, exp);
-      const ans = add ? pVal + rootBase : pVal - rootBase;
-      const expStr = exp === 2 ? '²' : '³';
+    t2_growing_series: () => {
+      const start = randInt(2, 10);
+      const d0 = randInt(2, 4);
+      const seq = [start];
+      for (let i = 0; i < 4; i++) seq.push(seq[i] + d0 + i);
+      const ans = seq[4] + d0 + 4;
       return {
-        category: 'Potencias y Raíces',
-        prompt: `Calcula:  ${base}${expStr} ${add ? '+' : '−'} √${sq}`,
-        options: makeNumericOptions(ans, [-4, -2, -1, 1, 2, 5]),
+        key: `t2_gs_${start}_${d0}`,
+        category: 'Serie Creciente',
+        prompt: `Descubre el patrón:  ${seq.join(',  ')},  ¿?`,
+        options: makeNumericOptions(ans, [-3, -2, -1, 1, 2, 4]),
         answer: String(ans),
-        explain: `${base}${expStr} = ${pVal} y √${sq} = ${rootBase} ⇒ ${pVal} ${add ? '+' : '−'} ${rootBase} = ${ans}.`,
+        explain: `Los saltos crecen de 1 en 1 (+${d0}, +${d0 + 1}, +${d0 + 2}, +${d0 + 3}, +${d0 + 4}) ⇒ ${seq[4]} + ${d0 + 4} = ${ans}.`,
+        timeSec: 24
+      };
+    },
+
+    t2_percent_discount: () => {
+      const pct = pick([10, 20, 25, 50]);
+      const base = pct === 25 ? pick([40, 60, 80, 120, 160, 200]) : pick([30, 50, 60, 80, 120, 140, 180, 200]);
+      const discount = (base * pct) / 100;
+      const ans = base - discount;
+      return {
+        key: `t2_pd_${base}_${pct}`,
+        category: 'Porcentaje y Descuento',
+        prompt: `Un módulo de ${base} créditos tiene un ${pct} % de descuento. ¿Cuánto cuesta ahora?`,
+        options: makeNumericOptions(ans, [discount - ans, -10, -5, 5, 10, 15]),
+        answer: String(ans),
+        explain: `${pct} % de ${base} = ${discount} ⇒ ${base} − ${discount} = ${ans} créditos.`,
         timeSec: 22
       };
-    }
-    if (roll < 0.84) {
-      const a = randInt(3, 8);
+    },
+
+    t2_order_logic: () => {
+      const trio = shuffle(PILOTS).slice(0, 3);
+      const [first, second, third] = trio;
+      const askMax = Math.random() < 0.5;
+      const prompt = Math.random() < 0.5
+        ? `${first} tiene más puntos que ${second}, y ${third} tiene menos que ${second}. ¿Quién va ${askMax ? 'primero' : 'último'}?`
+        : `${second} es más veloz que ${third}, pero más lento que ${first}. ¿Quién es el más ${askMax ? 'rápido' : 'lento'}?`;
+      const ans = askMax ? first : third;
+      return {
+        key: `t2_ord_${first}_${second}_${third}_${askMax}`,
+        category: 'Deducción Lógica',
+        prompt,
+        options: shuffle([first, second, third, 'Empatan todos']),
+        answer: ans,
+        explain: `Orden de mayor a menor: ${first} > ${second} > ${third}.`,
+        timeSec: 22
+      };
+    },
+
+    t2_guess_number: () => {
+      const x = randInt(4, 15);
+      const k = randInt(3, 12);
+      const res = 2 * x + k;
+      return {
+        key: `t2_gn_${x}_${k}`,
+        category: 'Acertijo Numérico',
+        prompt: `El doble de un número más ${k} es ${res}. ¿Qué número es?`,
+        options: makeNumericOptions(x, [-3, -2, -1, 1, 2, 4]),
+        answer: String(x),
+        explain: `${res} − ${k} = ${2 * x}; la mitad de ${2 * x} es ${x}.`,
+        timeSec: 22
+      };
+    },
+
+    // --- NIVEL 3 ---
+    t3_pow_root: () => {
+      const base = randInt(2, 7);
+      const exp = base <= 3 ? 3 : 2;
+      const r = randInt(3, 11);
+      const add = Math.random() < 0.55;
+      const pVal = Math.pow(base, exp);
+      const ans = add ? pVal + r : pVal - r;
+      return {
+        key: `t3_pr_${base}_${exp}_${r}_${add}`,
+        category: 'Potencias y Raíces',
+        prompt: `Calcula:  ${base}${exp === 2 ? '²' : '³'} ${add ? '+' : '−'} √${r * r}`,
+        options: makeNumericOptions(ans, [-4, -2, -1, 1, 2, 5]),
+        answer: String(ans),
+        explain: `${base}${exp === 2 ? '²' : '³'} = ${pVal} y √${r * r} = ${r} ⇒ ${pVal} ${add ? '+' : '−'} ${r} = ${ans}.`,
+        timeSec: 22
+      };
+    },
+
+    t3_combined_paren: () => {
+      const a = randInt(3, 9);
       const b = randInt(2, 9);
-      const c = randInt(4, 12);
+      const c = randInt(b + 2, b + 8);
       const ans = a * (b - c);
       return {
-        category: 'Operación Combinada',
+        key: `t3_cp_${a}_${b}_${c}`,
+        category: 'Combinada con Signos',
         prompt: `Calcula:  ${a} × (${b} − ${c})`,
         options: makeNumericOptions(ans, [-ans * 2, -a, a, -3, 3, 6]),
         answer: String(ans),
         explain: `${b} − ${c} = ${b - c} ⇒ ${a} × (${b - c}) = ${ans}.`,
         timeSec: 22
       };
-    }
-    const b = randInt(3, 9);
-    const ans = randInt(6, 15);
-    const a = b * ans;
-    return {
-      category: 'División Mental',
-      prompt: `Calcula:  ${a} : ${b}`,
-      options: makeNumericOptions(ans, [-3, -2, -1, 1, 2, 4]),
-      answer: String(ans),
-      explain: `${b} × ${ans} = ${a}, así que ${a} : ${b} = ${ans}.`,
-      timeSec: 18
-    };
-  }
+    },
 
-  function genTier4() {
-    const roll = Math.random();
-    if (roll < 0.40) {
-      const q = pick(LOGIC_BANK[4]);
-      return { category: 'Lógica', ...q, options: shuffle(q.options), timeSec: 28 };
-    }
-    if (roll < 0.70) {
-      const x = randInt(3, 12);
-      const m = randInt(2, 5);
-      const k = randInt(3, 15);
+    t3_fibo_dynamic: () => {
+      const a = randInt(1, 5);
+      const b = randInt(2, 6);
+      const seq = [a, b];
+      for (let i = 2; i < 6; i++) seq.push(seq[i - 1] + seq[i - 2]);
+      const ans = seq[5] + seq[4];
+      return {
+        key: `t3_fib_${a}_${b}`,
+        category: 'Secuencia Fibonacci',
+        prompt: `Cada número es la suma de los dos anteriores:  ${seq.slice(0, 5).join(',  ')},  ${seq[5]},  ¿?`,
+        options: makeNumericOptions(ans, [-5, -3, -2, 2, 3, 6]),
+        answer: String(ans),
+        explain: `${seq[4]} + ${seq[5]} = ${ans}.`,
+        timeSec: 24
+      };
+    },
+
+    t3_mcm_sensors: () => {
+      const pair = pick([[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [12, 18]]);
+      const ans = lcm(pair[0], pair[1]);
+      return {
+        key: `t3_mcm_${pair[0]}_${pair[1]}`,
+        category: 'Lógica · Coincidencia',
+        prompt: `Un radar emite cada ${pair[0]} s y otro cada ${pair[1]} s. Si coinciden ahora, ¿en cuántos segundos volverán a coincidir?`,
+        options: makeNumericOptions(ans, [pair[0] + pair[1] - ans, -6, -4, 4, 6, pair[0] * pair[1] - ans], ' s'),
+        answer: `${ans} s`,
+        explain: `m.c.m.(${pair[0]}, ${pair[1]}) = ${ans} segundos.`,
+        timeSec: 24
+      };
+    },
+
+    t3_div_mental: () => {
+      const b = randInt(4, 12);
+      const ans = randInt(7, 16);
+      const a = b * ans;
+      return {
+        key: `t3_div_${a}_${b}`,
+        category: 'División Mental',
+        prompt: `Calcula:  ${a} : ${b}`,
+        options: makeNumericOptions(ans, [-3, -2, -1, 1, 2, 4]),
+        answer: String(ans),
+        explain: `${b} × ${ans} = ${a} ⇒ ${a} : ${b} = ${ans}.`,
+        timeSec: 18
+      };
+    },
+
+    t3_reverse_op: () => {
+      const x = randInt(5, 14);
+      const m = randInt(3, 5);
+      const k = randInt(4, 13);
+      const rhs = m * x - k;
+      return {
+        key: `t3_rev_${x}_${m}_${k}`,
+        category: 'Acertijo Inverso',
+        prompt: `Pienso un número, lo multiplico por ${m} y le resto ${k}: sale ${rhs}. ¿Qué número pensé?`,
+        options: makeNumericOptions(x, [-3, -2, -1, 1, 2, 4]),
+        answer: String(x),
+        explain: `Al revés: ${rhs} + ${k} = ${m * x} ⇒ ${m * x} : ${m} = ${x}.`,
+        timeSec: 24
+      };
+    },
+
+    // --- NIVEL 4 ---
+    t4_equation: () => {
+      const x = randInt(3, 14);
+      const m = randInt(2, 6);
+      const k = randInt(4, 19);
       const rhs = m * x + k;
       return {
+        key: `t4_eq_${m}_${x}_${k}`,
         category: 'Ecuación Mental',
         prompt: `Halla el valor de x:   ${m}x + ${k} = ${rhs}`,
         options: makeNumericOptions(x, [-3, -2, -1, 1, 2, 4]),
         answer: String(x),
-        explain: `${m}x = ${rhs} − ${k} = ${m * x} ⇒ x = ${m * x} : ${m} = ${x}.`,
+        explain: `${m}x = ${rhs} − ${k} = ${m * x} ⇒ x = ${x}.`,
         timeSec: 22
       };
-    }
-    const a = randInt(-9, -2);
-    const b = randInt(-6, -2);
-    const c = randInt(4, 18);
-    const ans = a * b - c;
-    return {
-      category: 'Enteros y Signos',
-      prompt: `Calcula:  ${fmtSigned(a)} × ${fmtSigned(b)} − ${c}`,
-      options: makeNumericOptions(ans, [-a * b * 2, -6, -3, 3, 6, 10]),
-      answer: String(ans),
-      explain: `(${a}) × (${b}) = ${a * b}; luego ${a * b} − ${c} = ${ans}.`,
-      timeSec: 22
-    };
-  }
+    },
 
-  function genTier5() {
-    const roll = Math.random();
-    if (roll < 0.44) {
-      const q = pick(LOGIC_BANK[5]);
-      return { category: 'Lógica Suprema', ...q, options: shuffle(q.options), timeSec: 30 };
-    }
-    if (roll < 0.72) {
-      const p = randInt(3, 6);
-      const a = randInt(2, 5);
-      const b = randInt(3, 7);
-      const c = randInt(8, 13);
+    t4_weekdays: () => {
+      const startIdx = randInt(0, 6);
+      const shift = randInt(9, 27);
+      const ansIdx = (startIdx + shift) % 7;
+      const ans = DAYS[ansIdx];
+      const opts = new Set([ans]);
+      for (const d of [1, 2, 3, 4, 5, 6]) {
+        if (opts.size >= 4) break;
+        opts.add(DAYS[(ansIdx + d) % 7]);
+      }
+      return {
+        key: `t4_day_${startIdx}_${shift}`,
+        category: 'Lógica de Calendario',
+        prompt: `Si hoy es ${DAYS[startIdx]}, ¿qué día de la semana será dentro de ${shift} días?`,
+        options: shuffle(Array.from(opts)),
+        answer: ans,
+        explain: `${shift} días = ${Math.floor(shift / 7)} semana(s) + ${shift % 7} día(s) ⇒ ${DAYS[startIdx]} + ${shift % 7} = ${ans}.`,
+        timeSec: 24
+      };
+    },
+
+    t4_consecutive: () => {
+      const mid = randInt(8, 22);
+      const sum = mid * 3;
+      const askMax = Math.random() < 0.5;
+      const ans = askMax ? mid + 1 : mid - 1;
+      return {
+        key: `t4_con_${mid}_${askMax}`,
+        category: 'Lógica Numérica',
+        prompt: `La suma de 3 números consecutivos es ${sum}. ¿Cuál es el ${askMax ? 'mayor' : 'menor'} de los tres?`,
+        options: makeNumericOptions(ans, [-3, -2, -1, 1, 2, 3]),
+        answer: String(ans),
+        explain: `El central es ${sum} : 3 = ${mid} ⇒ son ${mid - 1}, ${mid} y ${mid + 1}.`,
+        timeSec: 24
+      };
+    },
+
+    t4_double_plus: () => {
+      const start = randInt(2, 5);
+      const add = pick([1, 2, 3]);
+      const seq = [start];
+      for (let i = 0; i < 3; i++) seq.push(seq[i] * 2 + add);
+      const ans = seq[3] * 2 + add;
+      return {
+        key: `t4_dp_${start}_${add}`,
+        category: 'Patrón Oculto',
+        prompt: `Completa la serie:  ${seq.join(',  ')},  ¿?`,
+        options: makeNumericOptions(ans, [-4, -2, -1, 1, 2, 4]),
+        answer: String(ans),
+        explain: `Regla: (anterior × 2) + ${add} ⇒ ${seq[3]} × 2 + ${add} = ${ans}.`,
+        timeSec: 26
+      };
+    },
+
+    t4_signed_mul: () => {
+      const a = randInt(-9, -2);
+      const b = randInt(-7, -2);
+      const c = randInt(5, 22);
+      const ans = a * b - c;
+      return {
+        key: `t4_sm_${a}_${b}_${c}`,
+        category: 'Enteros y Signos',
+        prompt: `Calcula:  (${a}) × (${b}) − ${c}`,
+        options: makeNumericOptions(ans, [-a * b * 2, -6, -3, 3, 6, 10]),
+        answer: String(ans),
+        explain: `(${a}) × (${b}) = ${a * b}; luego ${a * b} − ${c} = ${ans}.`,
+        timeSec: 22
+      };
+    },
+
+    t4_pct_inverse: () => {
+      const pct = pick([10, 20, 25, 50]);
+      const mult = 100 / pct;
+      const part = randInt(6, 22);
+      const ans = part * mult;
+      return {
+        key: `t4_pi_${pct}_${part}`,
+        category: 'Porcentaje Inverso',
+        prompt: `Si el ${pct} % de la batería son ${part} unidades, ¿cuál es la capacidad total (100 %)?`,
+        options: makeNumericOptions(ans, [-20, -10, -5, 5, 10, 20]),
+        answer: String(ans),
+        explain: `Como ${pct} % es 1/${mult} del total: ${part} × ${mult} = ${ans}.`,
+        timeSec: 24
+      };
+    },
+
+    // --- NIVEL 5 ---
+    t5_comb_power: () => {
+      const p = randInt(3, 7);
+      const a = randInt(2, 6);
+      const b = randInt(2, 7);
+      const c = randInt(b + 2, b + 6);
       const ans = p * p - a * (b - c);
       return {
+        key: `t5_cp_${p}_${a}_${b}_${c}`,
         category: 'Combinada Crítica',
         prompt: `Calcula:  ${p}² − ${a} × (${b} − ${c})`,
         options: makeNumericOptions(ans, [-8, -4, -2, 2, 4, 10]),
         answer: String(ans),
-        explain: `${p}² = ${p * p}; (${b} − ${c}) = ${b - c}; −${a} × (${b - c}) = +${-a * (b - c)} ⇒ ${ans}.`,
+        explain: `${p}² = ${p * p}; (${b} − ${c}) = ${b - c}; −${a}×(${b - c}) = +${-a * (b - c)} ⇒ ${ans}.`,
         timeSec: 26
       };
+    },
+
+    t5_handshakes: () => {
+      const n = randInt(4, 8);
+      const ans = (n * (n - 1)) / 2;
+      return {
+        key: `t5_hs_${n}`,
+        category: 'Combinatoria Lógica',
+        prompt: `En una estación hay ${n} pilotos y todos saludan una vez a cada uno de los demás. ¿Cuántos saludos hay en total?`,
+        options: makeNumericOptions(ans, [n * n - ans, -4, -2, 2, 4, n]),
+        answer: String(ans),
+        explain: `Cada uno saluda a ${n - 1} pilotos y dividimos entre 2: (${n} × ${n - 1}) : 2 = ${ans}.`,
+        timeSec: 26
+      };
+    },
+
+    t5_age_riddle: () => {
+      const age = randInt(11, 20);
+      const back = randInt(2, 5);
+      const mult = pick([2, 3, 4]);
+      const rhs = mult * (age - back);
+      return {
+        key: `t5_age_${age}_${back}_${mult}`,
+        category: 'Acertijo de Edades',
+        prompt: `${mult === 2 ? 'El doble' : (mult === 3 ? 'El triple' : 'El cuádruple')} de mi edad hace ${back} años es ${rhs}. ¿Cuántos años tengo hoy?`,
+        options: makeNumericOptions(age, [-3, -2, -1, 1, 2, 4]),
+        answer: String(age),
+        explain: `${rhs} : ${mult} = ${age - back} (hace ${back} años) ⇒ hoy tengo ${age - back} + ${back} = ${age}.`,
+        timeSec: 26
+      };
+    },
+
+    t5_div_signed: () => {
+      const d = pick([2, 3, 4, 5, 6]);
+      const q = randInt(4, 11);
+      const a = d * q;
+      const b = randInt(-6, -2);
+      const c = randInt(2, 6);
+      const ans = -q + b * c;
+      return {
+        key: `t5_ds_${a}_${d}_${b}_${c}`,
+        category: 'Cálculo Extremo',
+        prompt: `Calcula:  (−${a}) : ${d} + (${b}) × ${c}`,
+        options: makeNumericOptions(ans, [-6, -4, -2, 2, 4, 8]),
+        answer: String(ans),
+        explain: `(−${a}) : ${d} = −${q} y (${b}) × ${c} = ${b * c} ⇒ −${q} + (${b * c}) = ${ans}.`,
+        timeSec: 26
+      };
+    },
+
+    t5_quadratic_series: () => {
+      const offset = randInt(1, 5);
+      const seq = [1, 2, 3, 4, 5].map((n) => n * n + offset);
+      const ans = 36 + offset;
+      return {
+        key: `t5_qs_${offset}`,
+        category: 'Serie Cuadrática',
+        prompt: `Descubre el patrón:  ${seq.join(',  ')},  ¿?`,
+        options: makeNumericOptions(ans, [-4, -2, -1, 1, 2, 5]),
+        answer: String(ans),
+        explain: `Son cuadrados + ${offset} (1²+${offset}, 2²+${offset}..., 6²+${offset} = ${ans}).`,
+        timeSec: 28
+      };
     }
-    const d = pick([2, 3, 4, 5]);
-    const q = randInt(4, 10);
-    const a = d * q;
-    const b = randInt(-5, -2);
-    const c = randInt(2, 6);
-    const ans = -q + b * c;
-    return {
-      category: 'Cálculo Extremo',
-      prompt: `Calcula:  (−${a}) : ${d} + (${b}) × ${c}`,
-      options: makeNumericOptions(ans, [-6, -4, -2, 2, 4, 8]),
-      answer: String(ans),
-      explain: `(−${a}) : ${d} = −${q}; (${b}) × ${c} = ${b * c} ⇒ −${q} + (${b * c}) = ${ans}.`,
-      timeSec: 26
-    };
+  };
+
+  const TIER_POOLS = {
+    1: ['t1_addsub', 't1_mul', 't1_series_arith', 't1_clock', 't1_unit_price', 't1_intruder'],
+    2: ['t2_hierarchy', 't2_integers', 't2_growing_series', 't2_percent_discount', 't2_order_logic', 't2_guess_number'],
+    3: ['t3_pow_root', 't3_combined_paren', 't3_fibo_dynamic', 't3_mcm_sensors', 't3_div_mental', 't3_reverse_op'],
+    4: ['t4_equation', 't4_weekdays', 't4_consecutive', 't4_double_plus', 't4_signed_mul', 't4_pct_inverse'],
+    5: ['t5_comb_power', 't5_handshakes', 't5_age_riddle', 't5_div_signed', 't5_quadratic_series']
+  };
+
+  async function loadExternalPacks() {
+    try {
+      const res = await fetch('./extra-questions.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.packs)) {
+        externalPacks = data.packs;
+      }
+    } catch (_) {}
+  }
+
+  function pickExternalForTier(tier, seenSet) {
+    const candidates = [];
+    for (const pack of externalPacks) {
+      if (tier >= (pack.minTier || 1) && tier <= (pack.maxTier || 5)) {
+        for (const q of (pack.questions || [])) {
+          const key = `ext_${q.id || q.prompt}`;
+          if (!seenSet.has(key)) {
+            candidates.push({ ...q, key, options: shuffle(q.options) });
+          }
+        }
+      }
+    }
+    return candidates.length ? pick(candidates) : null;
   }
 
   window.NovaChallenges = {
-    generate(tier) {
-      const t = Math.max(1, Math.min(5, Number(tier) || 1));
-      if (t === 1) return genTier1();
-      if (t === 2) return genTier2();
-      if (t === 3) return genTier3();
-      if (t === 4) return genTier4();
-      return genTier5();
+    loadExternalPacks,
+
+    /**
+     * Genera un reto único (evitando repetir preguntas ya vistas y evitando dos categorías idénticas seguidas).
+     * @param {number} tier Nivel del planeta (1-5)
+     * @param {string[]} seenKeys Historial reciente de preguntas vistas por el jugador
+     * @param {number} playerLevel Nivel actual del piloto (desbloquea progresivamente variedad de niveles superiores)
+     */
+    generate(tier, seenKeys = [], playerLevel = 1) {
+      const baseTier = Math.max(1, Math.min(5, Number(tier) || 1));
+      const seenSet = new Set(Array.isArray(seenKeys) ? seenKeys : []);
+
+      // 18% de probabilidad de sacar una pregunta fresca del paquete externo actualizable (sin repetir)
+      if (Math.random() < 0.18) {
+        const ext = pickExternalForTier(baseTier, seenSet);
+        if (ext && ext.category !== lastCategory) {
+          lastCategory = ext.category;
+          return ext;
+        }
+      }
+
+      // Evolución progresiva: al subir de nivel, mezcla un 20% de retos de un nivel superior para mantener frescura
+      let effectiveTier = baseTier;
+      if (playerLevel >= 3 && baseTier < 5 && Math.random() < 0.22) {
+        effectiveTier = baseTier + 1;
+      }
+
+      const pool = TIER_POOLS[effectiveTier] || TIER_POOLS[1];
+      let best = null;
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const genName = pick(pool);
+        const q = GENERATORS[genName]();
+        best = q;
+        if (!seenSet.has(q.key) && q.category !== lastCategory) {
+          lastCategory = q.category;
+          return q;
+        }
+      }
+
+      lastCategory = best.category;
+      return best;
     }
   };
 })();

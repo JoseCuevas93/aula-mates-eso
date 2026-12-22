@@ -90,7 +90,8 @@
         shieldCell: raw.items && typeof raw.items.shieldCell === 'number' ? raw.items.shieldCell : cls.startItems.shieldCell
       },
       totalWins: Number(raw.totalWins || 0),
-      bestStreak: Number(raw.bestStreak || 0)
+      bestStreak: Number(raw.bestStreak || 0),
+      seenKeys: Array.isArray(raw.seenKeys) ? raw.seenKeys.slice(-120) : []
     };
     if (state.selectedZone > state.unlockedZone) state.selectedZone = state.unlockedZone;
     return state;
@@ -278,6 +279,58 @@
       <div>Inventario: <strong>🧪 ${rpg.items.repair}</strong> · <strong>🔎 ${rpg.items.scanner}</strong> · <strong>🔋 ${rpg.items.shieldCell}</strong></div>
     `;
 
+    // Aviso de mejora disponible en el Hangar
+    const canUpgradeWeapon = SHOP.weapons.some((item) => !rpg.ownedWeapons.includes(item.id) && rpg.credits >= item.price);
+    const canUpgradeShield = SHOP.shields.some((item) => !rpg.ownedShields.includes(item.id) && rpg.credits >= item.price);
+    document.getElementById('shop-upgrade-badge').classList.toggle('hidden', !(canUpgradeWeapon || canUpgradeShield));
+
+    // Guía clara de Misión Actual
+    const mBanner = document.getElementById('mission-banner');
+    const mEmoji = document.getElementById('mission-emoji');
+    const mKicker = document.getElementById('mission-kicker');
+    const mDesc = document.getElementById('mission-desc');
+    const mBtn = document.getElementById('btn-mission-go');
+    const lowHp = hpPct < 40;
+
+    mBanner.classList.toggle('boss-alert', bossReady && !bossDefeated && !lowHp);
+    if (lowHp) {
+      mEmoji.textContent = '🔧';
+      mKicker.textContent = 'CASCO DAÑADO';
+      mDesc.textContent = `Tu nave está al ${hpPct} %. Repara gratis en la estación antes de volver a combatir.`;
+      mBtn.textContent = '🔧 Reparar 100 % Gratis';
+      mBtn.onclick = () => document.getElementById('btn-base-heal').click();
+    } else if (bossReady && !bossDefeated) {
+      mEmoji.textContent = '🚨';
+      mKicker.textContent = '¡JEFE LOCALIZADO!';
+      mDesc.textContent = `Derrota a ${z.boss.name} en ${z.name} para desbloquear el siguiente planeta.`;
+      mBtn.textContent = `👑 Desafiar a ${z.boss.name}`;
+      mBtn.onclick = () => startCombat(true);
+    } else if (!bossDefeated) {
+      const rem = Math.max(1, z.battlesToBoss - winsInZone);
+      mEmoji.textContent = '🎯';
+      mKicker.textContent = `MISIÓN EN ${z.name.toUpperCase()}`;
+      mDesc.textContent = `Gana ${rem} combate(s) de patrulla más para localizar al Jefe ${z.boss.name}.`;
+      mBtn.textContent = '▶ ¡A Combatir!';
+      mBtn.onclick = () => startCombat(false);
+    } else if (rpg.selectedZone < rpg.unlockedZone) {
+      const nextZ = ZONES[rpg.unlockedZone];
+      mEmoji.textContent = '🌌';
+      mKicker.textContent = 'NUEVO PLANETA DESBLOQUEADO';
+      mDesc.textContent = `Ya completaste ${z.name}. ¡Viaja a ${nextZ.name} para continuar la odisea!`;
+      mBtn.textContent = `🚀 Ir a ${nextZ.name}`;
+      mBtn.onclick = async () => {
+        rpg.selectedZone = rpg.unlockedZone;
+        await persistState(rpg);
+        renderGameUI();
+      };
+    } else {
+      mEmoji.textContent = '🏆';
+      mKicker.textContent = 'GALAXIA LIBERADA';
+      mDesc.textContent = '¡Has vencido a todos los jefes! Sigue combatiendo para batir récords en el Ranking.';
+      mBtn.textContent = '▶ Combate Libre';
+      mBtn.onclick = () => startCombat(false);
+    }
+
     renderStarMap(rpg);
     renderShop(rpg);
   }
@@ -456,6 +509,16 @@
     setTimeout(() => el.classList.remove(clsName), 420);
   }
 
+  function showFloatPop(cardId, text, kind = 'dmg') {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const pop = document.createElement('div');
+    pop.className = `float-pop ${kind}`;
+    pop.textContent = text;
+    card.appendChild(pop);
+    setTimeout(() => pop.remove(), 980);
+  }
+
   function startCombat(isBoss) {
     const rpg = ensureRpgState(currentUser);
     const zone = ZONES[rpg.selectedZone] || ZONES[0];
@@ -537,6 +600,15 @@
     const btnScan = document.getElementById('use-scanner');
     btnScan.textContent = `🔎 Escáner 50/50 (${rpg.items.scanner || 0})`;
     btnScan.disabled = (rpg.items.scanner || 0) <= 0 || combat.scannerUsedThisQ;
+
+    // Previsualización exacta del efecto de cada botón de ataque
+    const streakMult = 1 + Math.min(streak, 5) * 0.1;
+    const estLaser = Math.round(stats.atk * streakMult);
+    const estPlasma = Math.round(stats.atk * stats.critMult * streakMult);
+    const estHeal = Math.round(stats.maxHp * 0.30);
+    document.getElementById('desc-laser').textContent = `~${estLaser} daño · Reto normal del sector.`;
+    document.getElementById('desc-plasma').textContent = `~${estPlasma} daño crítico · Reto más difícil.`;
+    document.getElementById('desc-shield').textContent = `+${estHeal} HP y reduce 50 % el golpe · Reto ágil.`;
   }
 
   function launchAction(actionType) {
@@ -548,7 +620,10 @@
     if (actionType === 'plasma') tier = Math.min(5, tier + 1);
     if (actionType === 'shield') tier = Math.max(1, tier - 1);
 
-    const q = window.NovaChallenges.generate(tier);
+    const q = window.NovaChallenges.generate(tier, combat.rpg.seenKeys || [], currentUser.nivel || 1);
+    if (q.key) {
+      combat.rpg.seenKeys = [...(combat.rpg.seenKeys || []), q.key].slice(-120);
+    }
     combat.currentQuestion = q;
     combat.qTotalSec = actionType === 'plasma' ? Math.max(14, q.timeSec - 3) : q.timeSec;
     combat.qStartTs = Date.now();
@@ -565,11 +640,11 @@
 
     const optWrap = document.getElementById('q-options');
     optWrap.innerHTML = '';
-    q.options.forEach((opt) => {
+    q.options.forEach((opt, idx) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'q-opt';
-      b.textContent = opt;
+      b.innerHTML = `<span class="opt-key">${idx + 1}</span><span>${opt}</span>`;
       b.dataset.value = opt;
       b.onclick = () => resolveAnswer(opt, b);
       optWrap.appendChild(b);
@@ -631,6 +706,7 @@
         combat.shieldReduction = Math.max(combat.shieldReduction, 0.50);
         SFX.shield();
         flashCard('card-player', 'flash-good');
+        showFloatPop('card-player', `+${heal} HP`, 'heal');
         setCombatLog(`🛡️ ¡Escudo activado! Recuperas <strong>+${heal} HP</strong> y reduces a la mitad el próximo golpe.`);
       } else {
         const streakBonus = 1 + Math.min(combat.streak - 1, 5) * 0.1;
@@ -640,8 +716,13 @@
           : combat.stats.atk;
         const dmg = Math.max(5, Math.round(base * streakBonus * speedBonus));
         combat.enemy.curHp = Math.max(0, combat.enemy.curHp - dmg);
-        if (combat.currentAction === 'plasma') SFX.crit();
-        else SFX.laser();
+        if (combat.currentAction === 'plasma') {
+          SFX.crit();
+          showFloatPop('card-enemy', `💥 −${dmg}`, 'crit');
+        } else {
+          SFX.laser();
+          showFloatPop('card-enemy', `−${dmg}`, 'dmg');
+        }
         flashCard('card-enemy', 'shake');
         setCombatLog(
           `${combat.currentAction === 'plasma' ? '💥 ¡IMPACTO CRÍTICO DE PLASMA!' : '⚡ ¡Impacto directo!'} Causas <strong>${dmg}</strong> de daño${fast ? ' (bonus velocidad)' : ''}.`
@@ -674,6 +755,7 @@
       combat.rpg.hp = Math.max(0, combat.rpg.hp - finalDmg);
       SFX.hit();
       flashCard('card-player', 'shake');
+      showFloatPop('card-player', `−${finalDmg}`, 'dmg');
       setCombatLog(`☄️ <strong>${combat.enemy.name}</strong> contraataca y te inflige <strong>−${finalDmg} HP</strong>.`);
       renderCombatHUD();
 
@@ -926,11 +1008,58 @@
       document.getElementById('combat-overlay').classList.add('hidden');
       renderGameUI();
     };
+
+    // Acceso rápido sin contraseña (Modo Invitado)
+    document.getElementById('btn-quick-guest').onclick = async () => {
+      const btn = document.getElementById('btn-quick-guest');
+      btn.disabled = true;
+      try {
+        const tag = Math.floor(1000 + Math.random() * 9000);
+        currentUser = await RolStorage.register({
+          username: `Cadete_${tag}`,
+          password: `nova${tag}`,
+          curso: 'libre',
+          clase: selectedClass
+        });
+        await persistState(ensureRpgState(currentUser));
+        showAuthenticatedScreen();
+      } catch (err) {
+        const al = document.getElementById('auth-alert');
+        al.textContent = err.message || 'No se pudo iniciar en modo invitado.';
+        al.className = 'alert-msg err';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Atajos de teclado 1-4 durante las preguntas de combate
+    document.addEventListener('keydown', (e) => {
+      if (!combat || combat.locked) return;
+      const qBox = document.getElementById('cmb-phase-question');
+      if (qBox.classList.contains('hidden')) return;
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx >= 0) {
+        const btns = document.querySelectorAll('#q-options .q-opt');
+        const target = btns[idx];
+        if (target && !target.disabled && !target.classList.contains('eliminated')) {
+          target.click();
+        }
+      }
+    });
   }
 
   /* ---------- ARRANQUE ---------- */
   initClassPicker();
   bindEvents();
+  window.NovaChallenges.loadExternalPacks();
+
+  // Si aún no hay pilotos guardados localmente, mostrar "Nuevo piloto" por defecto para que sea inmediato
+  if (!RolStorage.isCloudEnabled()) {
+    RolStorage.getLeaderboard(1).then((list) => {
+      if (!list || list.length === 0) setAuthMode('register');
+    }).catch(() => {});
+  }
+
   currentUser = RolStorage.getSession();
   if (currentUser) {
     showAuthenticatedScreen();

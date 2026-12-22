@@ -64,6 +64,7 @@
           </div>
 
           <button id="btn-auth-submit" class="btn-cta" type="submit">Despegar 🚀</button>
+          <button id="btn-quick-guest" class="btn-guest" type="button">⚡ Jugar ya sin crear cuenta (Modo Invitado)</button>
           <div id="auth-alert" class="alert-msg"></div>
         </form>
       </div>
@@ -104,9 +105,21 @@
       <!-- PESTAÑAS DE NAVEGACIÓN -->
       <nav class="nav-tabs">
         <button class="nav-tab active" data-tab="map" type="button">🗺️ Mapa Estelar</button>
-        <button class="nav-tab" data-tab="shop" type="button">🛸 Hangar y Tienda</button>
+        <button class="nav-tab" data-tab="shop" type="button">🛸 Hangar y Tienda <span id="shop-upgrade-badge" class="tab-badge hidden">¡Mejora!</span></button>
         <button class="nav-tab" data-tab="rank" type="button">🏆 Ranking Galáctico</button>
       </nav>
+
+      <!-- GUÍA DE MISIÓN ACTUAL (SIEMPRE CLARA) -->
+      <section id="mission-banner" class="mission-banner">
+        <div class="mission-text-wrap">
+          <div id="mission-emoji" class="mission-emoji">🎯</div>
+          <div>
+            <div id="mission-kicker" class="mission-kicker">MISIÓN ACTUAL</div>
+            <div id="mission-desc" class="mission-desc">Completa 2 patrullas en Estación Lunar Alpha para localizar al Jefe.</div>
+          </div>
+        </div>
+        <button id="btn-mission-go" class="mission-cta" type="button">▶ ¡A Combatir!</button>
+      </section>
 
       <!-- VISTA 1: MAPA ESTELAR -->
       <section id="view-map" class="map-layout">
@@ -216,18 +229,19 @@
 
       <!-- FASE 1: ELEGIR ACCIÓN -->
       <div id="cmb-phase-actions">
+        <div class="step-banner">PASO 1 · Elige tu maniobra (acierta el reto para ejecutarla)</div>
         <div class="actions-grid">
           <button id="act-laser" class="act-btn" type="button">
             <span class="act-title">⚡ Disparo Láser</span>
-            <span class="act-desc">Reto normal del sector · Daño fiable y suma racha.</span>
+            <span id="desc-laser" class="act-desc">Reto normal · Daño fiable y suma racha.</span>
           </button>
           <button id="act-plasma" class="act-btn crit" type="button">
             <span class="act-title">💥 Plasma Crítico</span>
-            <span class="act-desc">Reto +1 dificultad · ¡Daño crítico masivo!</span>
+            <span id="desc-plasma" class="act-desc">Reto +1 dificultad · ¡Daño crítico masivo!</span>
           </button>
           <button id="act-shield" class="act-btn def" type="button">
             <span class="act-title">🛡️ Escudo + Reparar</span>
-            <span class="act-desc">Reto ágil · Restaura 30 % casco y reduce daño rival.</span>
+            <span id="desc-shield" class="act-desc">Reto ágil · Restaura 30 % casco y reduce daño rival.</span>
           </button>
         </div>
 
@@ -242,6 +256,7 @@
 
       <!-- FASE 2: RESOLVER RETO -->
       <div id="cmb-phase-question" class="q-box hidden">
+        <div class="step-banner" style="margin-bottom:6px;">PASO 2 · ¡Responde antes de que acabe el tiempo! (Teclas 1–4)</div>
         <div class="q-meta">
           <span id="q-cat" class="q-cat">Cálculo Mental</span>
           <span id="q-timer" class="q-timer">⏱ 20s</span>
